@@ -1,35 +1,52 @@
+**[English](README.md)** | [简体中文](README.zh-CN.md)
+
 <div align="center">
-  <img src="docs/icon.png" width="104" height="104" alt="Unify Coding">
+  <img src="docs/icon.png" alt="Unify Coding" width="104" height="104">
   <h1>Unify Coding</h1>
-  <p><strong>在同一个 Mac 窗口里，找到项目、接回 AI 会话、选择可用的 GPU。</strong></p>
+  <p><strong>Pick up a coding session on your Mac or an SSH host, right where you left it.</strong></p>
   <p>macOS 13+ · Apple Silicon &amp; Intel · v1.0.0 · MIT</p>
-  <p><a href="docs/usage.md">安装与使用</a>　·　<a href="docs/design.md">架构与数据流</a>　·　<a href="README.en.md">English</a>　·　<a href="LICENSE">许可证</a></p>
+  <p><a href="docs/usage.en.md">User guide</a>　·　<a href="docs/design.en.md">Architecture</a>　·　<a href="README.zh-CN.md">中文主页</a>　·　<a href="LICENSE">License</a></p>
 </div>
 
-![浅色工作台，左侧是设备，中间是最近会话和项目，右侧是 GPU 与当前主机](docs/workspace.png)
+![The light workspace with recent projects, sessions and GPU availability](docs/workspace.png)
 
-准备在服务器上继续昨天的工作时，先按 **⌘K** 搜索项目。选择原来的主机和目录，打开 Codex、Claude Code、AGY 或 Shell。需要显卡时，用 **⇧⌘G** 查看各台主机的可用显存和用户占用，从选中的卡启动一个终端。
+Press **⌘K** to find a project you opened in VS Code. Pick the machine and directory, then start Codex, Claude Code, Antigravity CLI (AGY) or a shell. If a task needs GPU memory, **⇧⌘G** shows the cards on your connected servers and the accounts using them.
 
-本机和远程工具沿用各自的账号与环境。只想在这台 Mac 上工作，也可以直接打开本地终端。
+Unify Coding runs each tool on the selected machine with that machine’s files and CLI configuration. You can work entirely on your Mac, add one SSH host, or switch between several. The app interface is in Simplified Chinese. The English guide pairs each control with its on-screen label.
 
-## 快速开始
+## Get started
 
-1. 准备 macOS 13 或更高版本、Xcode 命令行工具和系统路径 `/usr/bin/python3`（3.9+）。首次安装命令行工具可运行 `xcode-select --install`。
-2. 在 GitHub 页面点 **Code → Download ZIP**，解压后在包含 `build.sh` 的目录打开终端。也可用 **Code → HTTPS** 复制地址后执行 `git clone`。
-3. 执行下面两行，完成构建并打开应用。脚本使用本机工具，前端依赖已随源码提供。
+Download the Mac ZIP from **Releases → Unify Coding 1.0.0**, or build from source. Both paths require macOS 13+, Xcode Command Line Tools and Python 3.9+ at `/usr/bin/python3`. Install the tools with `xcode-select --install` if needed.
+
+To build, choose **Code → Download ZIP** on GitHub or clone the repository. Open Terminal in the folder containing `build.sh` and run the following commands.
 
 ```sh
 ./build.sh
 open "build/Unify Coding.app"
 ```
 
-需要常驻使用时，退出应用后，把 `build/Unify Coding.app` 拖入「应用程序」。构建脚本使用本地临时签名，项目未提供 Apple 公证的安装包。
+The build uses local tools and includes the frontend dependencies. Quit the app before moving it to Applications. The Universal 2 build is ad hoc signed and has no Apple notarization. It has been tested on Apple Silicon. Intel hardware testing is pending. If macOS cannot verify a downloaded copy, use the source build.
 
-**第一次试用**　点「打开终端」，选择「这台 Mac」和 Shell，将目录填为 `~/`，运行 `pwd`。使用 AI 工具前，请在目标设备上安装并登录需要的 CLI。详见 [Codex](https://developers.openai.com/codex/cli/)、[Claude Code](https://code.claude.com/docs/en/quickstart) 和 [Antigravity CLI](https://antigravity.google/docs/cli/overview) 的官方说明。
+**Try a local shell first.** Choose **打开终端** (Open terminal), select **这台 Mac** (This Mac), set the folder to `~/` and choose Shell. Run `pwd` to check the working directory.
 
-## 接入第一台服务器
+## Before using an AI tool
 
-在 Mac 的 `~/.ssh/config` 中添加以下示例，替换地址和用户名。已经有可用的 SSH 别名时，可以沿用原配置。
+> [!IMPORTANT]
+> **Sign in on the machine that will run the CLI.** SSH signs you in to the server. Each AI tool needs its own authentication under that server account. Signing in on your Mac does not sign you in on the server. Check each host and user you plan to use. Only set up the tools you need. If your organization already supplies working credentials, keep that setup.
+
+After connecting, open **交互终端 → Shell** (Interactive terminal → Shell) on the selected host. Confirm `hostname` and `whoami`, then check the tool's status. If it needs authentication, follow the vendor's instructions.
+
+| Tool | Check first | Sign in if needed |
+| --- | --- | --- |
+| [Codex](https://developers.openai.com/codex/cli/reference/) | `codex login status` | `codex login` |
+| [Antigravity CLI (AGY)](https://antigravity.google/docs/cli/reference/) | `agy login --status` | `agy login` |
+| [Claude Code](https://code.claude.com/docs/en/cli-reference) | `claude auth status` | `claude auth login` |
+
+For a headless server, see the [remote sign-in steps](docs/usage.en.md). A successful CLI check confirms authentication at that moment. Model access and API connectivity still depend on the account and network.
+
+## Connect your first server
+
+Use an existing SSH alias or add a block like this to `~/.ssh/config` on your Mac. Substitute the hostname and account supplied by your administrator.
 
 ```sshconfig
 Host gpu-lab
@@ -38,37 +55,37 @@ Host gpu-lab
     Port 22
 ```
 
-1. 在 Mac 系统终端运行 `ssh gpu-lab`，首次连接请与管理员核对主机指纹。成功登录后用 `hostname` 和 `whoami` 确认环境，再输入 `exit` 返回 Mac。
-2. 在应用左侧「我的设备」旁点刷新，选择 **gpu-lab → 连接并检测**。若需要密码，先点「系统终端登录」，在系统终端内完成认证，再回到应用检测。
-3. 在「项目目录」选择从 VS Code 读取的文件夹，或点「新建会话」，填写远端已存在的目录，选择工具并打开终端。
-4. 要续接历史，在「AI 会话」中按设备筛选，点「重新检测」，选择一条记录并确认「终端续接」。请避免多个客户端同时写入同一会话。
+1. Run `ssh gpu-lab` in Terminal. Verify the host key fingerprint with your administrator before accepting it. Use `hostname` and `whoami` to check the remote environment, then type `exit`.
+2. Refresh **我的设备** (My devices). Select **gpu-lab → 连接并检测** (Connect and inspect). For password authentication, use **系统终端登录** (Sign in through Terminal) first, then run the inspection again.
+3. Install and sign in to the tools you need on the machine where they will run. See the official guides for [Codex](https://developers.openai.com/codex/cli/), [Claude Code](https://code.claude.com/docs/en/quickstart) and [Antigravity CLI](https://antigravity.google/docs/cli/overview).
+4. Select a recent folder in **项目目录** (Projects) or choose **新建会话** (New session), enter an existing remote directory, select a tool and open the terminal.
 
-| 想做的事 | 从这里开始 |
+| To do this | Start here |
 | --- | --- |
-| 选择工作目录 | 「项目目录」合并 VS Code 最近目录与可读的 CLI 记录。远程目录按 SSH 别名匹配。 |
-| 使用自己的模型和账号 | 在目标设备的 CLI 中登录、选择模型和权限。应用按工具及会话 ID 启动对应进程。 |
-| 在多个任务间切换 | 「终端」保留多个交互进程。收起顶部标签后可重新打开。退出应用前请妥善处理前台任务。 |
-| 修改默认主机和配色 | 「设置」可选择启动设备和浅色、深色或跟随系统的蓝色主题。 |
+| Resume a conversation | Select **AI 会话** (AI sessions), filter by host and choose **重新检测** (Inspect again). Check the directory before choosing **终端续接** (Resume in terminal). Avoid writing to one session from two clients. |
+| Reopen a VS Code project | Recent local and Remote SSH folders appear under **项目目录**. Remote folders are matched by SSH alias. Files stay on their original machine. |
+| Keep several terminals open | Switch sessions in **终端** (Terminal). Hiding a page keeps its terminals alive. Quitting the app can interrupt foreground commands. |
+| Change the startup host or theme | Open **设置** (Settings) to select a default machine and choose light, dark or system appearance. |
 
-[分步教程、CLI 调用参数与排障](docs/usage.md) · [实现原理和隐私边界](docs/design.md)
+[Full setup, CLI arguments and troubleshooting](docs/usage.en.md) · [How the app works](docs/design.en.md)
 
-## 多机 GPU 视图
+## Find GPU capacity
 
-![深色 GPU 视图，按主机列出各卡显存、使用率和占用账号](docs/gpu.png)
+![Dark GPU view with memory and utilization per card on three example machines](docs/gpu.png)
 
-远端 Linux 主机需要 Python 3 与 `nvidia-smi`。连接后，可按显卡或用户查看快照，筛选可用显存和空闲状态。读不到的进程归属会标记为未知。截图中的设备、项目、账号与数据均为虚构示例。
+On Linux hosts with Python 3 and `nvidia-smi`, compare memory and utilization by card or switch to **按用户** (By user) for per-account totals. The view distinguishes unknown usage from confirmed idle cards. All screenshots use fictional hosts, projects, accounts and measurements.
 
-从某张卡点击新建会话，会为该终端设置 `CUDA_VISIBLE_DEVICES`。这一步不会锁卡或提交作业。共享设备请遵守所在集群的分配规则。
+Starting a session from a card sets `CUDA_VISIBLE_DEVICES` for that terminal. It does not reserve a GPU or submit a job. Follow the allocation policy of your cluster.
 
-## 运行方式与隐私
+## Architecture and privacy
 
-- **桌面端**使用 Swift、AppKit 和 WKWebView。Python 标准库服务监听本机回环地址，按启动生成授权码。终端使用 xterm.js 和 PTY。
-- **独立模式**直接调用系统 OpenSSH。SSH 配置、VS Code 工作区和 AI 登录信息留在原设备。应用按需读取目录和会话元数据，实际交互由所选 CLI 处理。CLI 可能把输入和项目内容发送给它配置的服务。
-- **可选兼容模式**仅供已在本机配置并信任特定适配器的用户使用。图形会话和钥匙串管理依赖外部组件，普通安装默认使用独立模式。仓库未附带该组件、账号、密码、个人配置或会话数据库。
-- **开发验证**可在项目根目录运行 `/usr/bin/python3 -B -m unittest discover -s tests`。测试使用隔离目录和模拟数据，不需要 SSH 服务器、GPU 或模型额度。
+- The Swift window uses AppKit and WKWebView. A Python service listens on loopback, issues a fresh launch key and connects xterm.js to local or remote pseudo-terminals.
+- Standalone mode uses OpenSSH and the CLI installations on each host. The app reads project paths and session metadata. Your CLI may send prompts and project content to its configured provider.
+- Graphical conversations and Keychain controls require an optional, separately installed and explicitly trusted compatibility component. The public app runs independently. It ships without private profiles, SSH credentials or session databases.
+- Run `/usr/bin/python3 -B -m unittest discover -s tests` for offline tests with isolated fixtures. No GPU, remote account or model credit is required.
 
-## 设计参考与许可
+## Acknowledgments and license
 
-项目的远程会话工作流受到 [Kagura-0001/AgentDeck](https://github.com/Kagura-0001/AgentDeck) 启发。Unify Coding 的桌面界面和独立运行模块由本项目实现。兼容代码只对接用户另行安装的应用，仓库不分发 AgentDeck 的源代码或程序。
+The SSH session workflow was inspired by [Kagura-0001/AgentDeck](https://github.com/Kagura-0001/AgentDeck). This project implements its own desktop interface and standalone backend. The optional adapter interacts with a separately installed application. AgentDeck source and binaries are excluded from this distribution.
 
-原创代码按 [MIT](LICENSE) 授权，署名为 **Unify Coding contributors**。Lucide、Feather 和 xterm.js 的许可见 [第三方声明](THIRD-PARTY-NOTICES.txt)。各工具的名称与商标归其各自所有者。
+Original code is distributed under the [MIT license](LICENSE), credited to **Unify Coding contributors**. See the [third-party notices](THIRD-PARTY-NOTICES.txt) for Lucide, Feather and xterm.js. Product names and trademarks belong to their respective owners.

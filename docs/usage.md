@@ -1,3 +1,5 @@
+[English](usage.en.md) | **[简体中文](usage.md)**
+
 # Unify Coding 使用指南
 
 Unify Coding 把本机和 SSH 主机上的项目、命令行会话与 NVIDIA GPU 状态放在同一个 Mac 窗口中。选择哪台设备，工作目录、程序、登录凭据和会话记录就取自哪台设备。仅在本机使用时，可以直接从第一节开始，无需准备 SSH 主机或 AI 账号。
@@ -26,6 +28,9 @@ open "build/Unify Coding.app"
 编译产物为 `build/Unify Coding.app`。应用内置终端界面，后端使用系统路径 `/usr/bin/python3` 和 Python 标准库。Codex、Claude Code 和 AGY 可按需另行安装。
 
 打开“工作台”，点“打开终端”，将“运行位置”设为“这台 Mac”，工作目录填 `~/`，选择 **Shell** 并打开终端。依次运行 `hostname` 和 `pwd`，应看到本机主机名和当前用户的主目录。输入 `exit` 可退出这个 Shell。
+
+> [!IMPORTANT]
+> **要在哪台机器上运行 AI 工具，就先在那台机器的实际账号下完成认证。** SSH 登录只负责进入服务器。在 Mac 上登录过的工具不会自动在服务器上登录。换服务器或换账号后，先检查要用的 CLI。只需配置你使用的工具，已有可用的团队认证配置可继续沿用。
 
 ## 2. 接入一台 SSH 主机
 
@@ -79,6 +84,20 @@ exit
 在目标主机的交互终端中运行已安装的工具，按该工具的提示完成登录和授权。可以先用 `--help` 核对当前版本支持的参数。表中 `<UUID>` 代表工具生成的会话标识，应用续接时会自动填入。
 
 完成后返回设备详情，或在“AI 会话”中选定设备，点“重新检测”。“已安装”表示应用找到了可执行文件。账号登录状态、模型权限、配额和项目授权仍由各 CLI 检查。只有实际启动并使用 CLI 才能验证这些条件。
+
+### 在远程终端完成认证
+
+连上服务器后，打开「交互终端 → Shell」，运行 `hostname` 和 `whoami` 确认主机与账号。先检查登录状态，确实需要登录时再按照工具提示完成授权。
+
+| 工具 | 先检查状态 | 需要时登录 |
+| --- | --- | --- |
+| [Codex](https://developers.openai.com/codex/cli/reference/) | `codex login status` | `codex login` |
+| [Antigravity CLI (AGY)](https://antigravity.google/docs/cli/reference/) | `agy login --status` | `agy login` |
+| [Claude Code](https://code.claude.com/docs/en/cli-reference) | `claude auth status` | `claude auth login` |
+
+远程服务器没有桌面浏览器时，先用对应版本的 `--help` 核对参数。如果支持，可运行 `codex login --device-auth` 或 `agy login --no-browser`。Claude Code 可运行 `claude auth login` 并按提示操作。在 Mac 浏览器中只打开刚刚由你启动的工具给出的官方地址，验证码只填入对应授权流程。终端保持打开，完成后重新执行状态检查。请勿把授权网址、验证码、令牌文件或完整状态输出贴到公开问题中。
+
+AGY 认证成功后，再运行 `agy models`。若模型列表超时，检查服务器本身是否能访问服务商的登录、授权和模型服务。Mac 浏览器能打开网页并不能证明服务器能访问。请向管理员确认获准使用的出口网络或代理。网络不可达时，重复登录也无法解决问题。
 
 ### 检测不到已经安装的工具
 

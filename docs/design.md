@@ -1,3 +1,5 @@
+[English](design.en.md) | **[简体中文](design.md)**
+
 # Unify Coding 设计说明
 
 本文说明独立模式下的一次操作如何从 Mac 窗口到达本机或远程进程，以及哪些数据会保留。安装和操作步骤见[使用指南](usage.md)。
