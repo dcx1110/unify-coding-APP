@@ -1,0 +1,294 @@
+.gu-page {
+  min-width: 720px;
+  min-height: 100%;
+  padding: 26px 30px;
+  font-variant-numeric: tabular-nums;
+  container: gpu / inline-size;
+}
+
+.gu-header, .gu-tools, .gu-filters, .gu-choice, .gu-switch button,
+.gu-min, .gu-idle, .gu-top, .gu-heading, .gu-reading, .gu-owner,
+.gu-free, .gu-name, .gu-share, .gu-meta, .gu-matches {
+  display: flex;
+  align-items: center;
+}
+
+.gu-header { gap: 12px }
+.gu-header .subtitle { padding-top: 4px }
+.gu-time { margin-left: auto; font-size: 12px; color: var(--muted) }
+.gu-page button:focus-visible, .gu-min:focus-within {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+.gu-page :is([aria-busy="true"],.gu-retry:disabled) svg { animation: gu-spin .8s linear infinite }
+@keyframes gu-spin { to { transform: rotate(360deg) } }
+
+.gu-summary {
+  display: grid;
+  grid-template-columns: .94fr 1.15fr 1fr 1fr;
+  margin: 17px 0 18px;
+  padding-block: 15px;
+}
+.gu-metric { position: relative; padding-inline: clamp(16px, 2.2cqi, 32px); line-height: 1.2 }
+.gu-metric + .gu-metric { border-left: 1px solid var(--line) }
+.gu-metric > div:first-child {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+  color: var(--muted);
+  margin-bottom: 7px;
+}
+.gu-metric strong { font-size: 23px; font-weight: 630; letter-spacing: -.6px }
+.gu-metric:first-child strong { color: var(--green) }
+.gu-metric > span { color: var(--muted); font-size: 13px; margin-left: 1px }
+.gu-hist {
+  position: absolute;
+  right: 2.4cqi;
+  bottom: 4px;
+  height: 28px;
+  display: flex;
+  gap: 3px;
+  align-items: end;
+}
+.gu-hist i { width: 4px; border-radius: 2px; background: var(--blue); opacity: .65 }
+.gu-hist i:nth-child(4n + 1):not(:first-child) { margin-left: 3px }
+
+.gu-tools { gap: 15px; flex-wrap: wrap }
+.gu-switch button { gap: 6px; white-space: nowrap }
+.gu-idle { gap: 6px; font-size: 13px; cursor: pointer }
+.gu-idle input { margin: 0; width: 14px; height: 14px; cursor: pointer; accent-color: var(--blue) }
+.gu-filters { gap: 9px; margin-left: auto }
+.gu-choice { position: relative }
+.gu-choice svg { position: absolute; left: 10px; pointer-events: none; color: var(--muted) }
+.gu-choice svg:last-child { left: auto; right: 9px }
+.gu-choice .field, .gu-min {
+  height: 33px;
+  font-size: 12px;
+  color: var(--text);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.gu-choice .field {
+  appearance: none;
+  padding: 0 28px 0 30px;
+  width: auto;
+  cursor: pointer;
+}
+.gu-choice .field:hover, .gu-min:hover { border-color: var(--faint) }
+.gu-min { cursor: text; padding: 0 9px; gap: 5px; color: var(--muted) }
+.gu-min input {
+  width: 33px;
+  height: 24px;
+  padding: 0;
+  background: var(--soft);
+  color: var(--text);
+  border: none;
+  border-radius: 4px;
+  text-align: center;
+  font: inherit;
+  font-weight: 550;
+  appearance: textfield;
+  outline: none;
+}
+.gu-min input::-webkit-inner-spin-button,
+.gu-min input::-webkit-outer-spin-button { appearance: none; margin: 0 }
+.gu-matches { margin-top: 12px; gap: 10px; color: var(--muted); font-size: 12px }
+.gu-matches button { color: var(--blue) }
+.gu-matches button:hover { text-decoration: underline }
+.gu-empty {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  color: var(--muted);
+  font-size: 13px;
+  margin-top: 16px;
+  gap: 12px;
+  min-height: 225px;
+}
+
+.gu-host { padding-top: 17px }
+.gu-heading {
+  width: 100%;
+  gap: 10px;
+  height: 24px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 450;
+}
+.gu-heading > svg { margin-right: -5px }
+.gu-heading strong { font-size: 14px; font-weight: 640; color: var(--text) }
+.gu-heading:hover strong, .gu-heading:hover > svg { color: var(--blue) }
+.gu-server-icon { display: inline-flex; color: var(--muted); margin-right: -3px }
+.gu-rule { height: 1px; flex: 1; background: var(--line); margin: 0 3px }
+.gu-heading i { display: inline-block; height: 3px; width: 3px; border-radius: 50%; background: var(--faint) }
+.gu-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 9px;
+}
+.gu-tile.card {
+  position: relative;
+  padding: 10px 15px 13px;
+  border-radius: 11px;
+  transition: border-color .15s;
+}
+.gu-tile:hover { border-color: color-mix(in srgb, var(--blue) 45%, var(--line)) }
+.gu-top { height: 26px; gap: 9px; margin: 0 -4px 11px 0 }
+.gu-detail { position: static; font-size: 14px; font-weight: 640; color: var(--text); white-space: nowrap }
+.gu-detail::after { position: absolute; content: ''; inset: 0; border-radius: 11px }
+.gu-detail:focus-visible::after { outline: 2px solid var(--blue); outline-offset: 2px }
+.gu-detail:hover { color: var(--blue) }
+.gu-owner, .gu-free {
+  font-size: 12px;
+  font-weight: 480;
+  line-height: 18px;
+  gap: 5px;
+  color: var(--muted);
+  min-width: 0;
+  white-space: nowrap;
+}
+.gu-owner > span:first-child, .gu-name b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.gu-me {
+  display: inline-flex;
+  padding-inline: 4px;
+  border-radius: 4px;
+  background: var(--tint);
+  color: var(--blue);
+  font-size: 11px;
+  font-weight: 540;
+}
+.gu-free { color: var(--green) }
+.gu-free i { width: 6px; height: 6px; border-radius: 50%; background: currentColor }
+.gu-launch {
+  display: grid;
+  place-items: center;
+  position: relative;
+  flex: 0 0 26px;
+  height: 26px;
+  margin-left: auto;
+  border-radius: 6px;
+  color: var(--muted);
+}
+.gu-launch:hover, .gu-launch:focus-visible { background: var(--tint); color: var(--blue) }
+.gu-reading { color: var(--muted); font-size: 12px; justify-content: space-between; line-height: 18px }
+.gu-reading b { color: var(--text); font-weight: 580; font-size: 13px }
+.gu-meter {
+  height: 5px;
+  margin-top: 6px;
+  overflow: hidden;
+  background: var(--line);
+  border-radius: 10px;
+}
+.gu-meter i { display: block; height: 100%; border-radius: inherit; background: var(--blue) }
+.gu-meter.gu-low i { background: var(--orange) }
+.gu-meter.gu-load i { background: var(--purple) }
+.gu-usage { margin-top: 11px; gap: 10px }
+.gu-usage .gu-meter { flex: 1; height: 4px; margin-top: 0 }
+.gu-usage b { min-width: 34px; text-align: right; font-size: 12px }
+
+.gu-users { margin-top: 18px; overflow: hidden; font-size: 13px }
+.gu-person {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1.3fr 1fr .55fr .8fr 1fr;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+  padding: 14px 20px;
+}
+.gu-labels, .gu-lines { background: var(--soft); color: var(--muted); font-size: 12px }
+.gu-labels { padding-block: 10px }
+.gu-user, .gu-line { border-top: 1px solid var(--line) }
+.gu-user > button { color: var(--text) }
+.gu-user > button:hover { background: var(--hover) }
+.gu-user > button:focus-visible { outline-offset: -2px }
+.gu-person b { font-weight: 600 }
+.gu-name { gap: 8px; min-width: 0 }
+.gu-name svg { flex-shrink: 0; color: var(--muted) }
+.gu-avatar {
+  display: grid;
+  place-items: center;
+  flex: 0 0 28px;
+  height: 28px;
+  font-size: 13px;
+  font-weight: 600;
+  border-radius: 50%;
+  background: var(--tint);
+  color: var(--blue);
+}
+.gu-share .gu-meter { flex: 1; margin: 0 }
+.gu-share > span { color: var(--muted); font-size: 12px; width: 42px; text-align: right }
+.gu-line { padding-block: 9px }
+.gu-line > span:first-child { padding-left: 23px; color: var(--text) }
+.gu-line .gu-chat { justify-self: end; font-size: 12px; height: 29px; padding-inline: 9px }
+
+.gu-modal { font-variant-numeric: tabular-nums; font-size: 13px; padding-top: 3px }
+.gu-meta { justify-content: space-between; font-weight: 560; margin-bottom: 19px }
+.gu-modal .gu-reading { margin-top: 14px; font-size: 13px }
+.gu-owners { margin-block: 23px; border: 1px solid var(--line); border-radius: 9px; overflow: hidden }
+.gu-owners > div { display: grid; grid-template-columns: 1.4fr .8fr 1fr; padding: 9px 13px }
+.gu-owners > div:first-child { color: var(--muted); font-size: 12px; background: var(--soft) }
+.gu-owners > div + div { border-top: 1px solid var(--line) }
+.gu-owners > div span:last-child { text-align: right }
+.gu-owners p { color: var(--muted); text-align: center; padding: 18px }
+.gu-modal .btn { width: 100% }
+
+@container gpu (max-width: 895px) {
+  .gu-tile.card { padding-inline: 11px }
+  .gu-top { gap: 6px }
+  .gu-grid { gap: 9px }
+  .gu-tools { gap: 10px }
+  .gu-hist { display: none }
+  .gu-metric strong { font-size: 20px }
+  .gu-person { padding-inline: 14px; gap: 8px }
+  .gu-line > span:first-child { padding-left: 0 }
+}
+@container gpu (max-width: 775px) {
+  .gu-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+  .gu-tile.card { padding-inline: 15px }
+  .gu-filters { gap: 6px }
+  .gu-choice svg:first-child, .gu-switch button svg { display: none }
+  .gu-choice .field { padding-left: 9px }
+  .gu-metric { padding-inline: 10px }
+  .gu-metric > span { font-size: 12px }
+  .gu-metric strong { font-size: 18px }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gu-page :is([aria-busy="true"],.gu-retry:disabled) svg { animation: none }
+  .gu-tile.card { transition: none }
+}
+@media(max-height:850px){
+ .gu-page{padding-block:18px}
+ .gu-summary{margin:12px 0;padding-block:12px}
+ .gu-host{padding-top:12px}
+ .gu-grid{margin-top:7px}
+ .gu-tile.card{padding-block:8px 10px}
+}
+@media(max-height:760px){
+ .gu-page{padding-block:14px}
+ .gu-host{padding-top:9px}
+ .gu-grid{margin-top:5px}
+ .gu-tile.card{padding-block:5px 8px}
+ .gu-summary{margin:9px 0;padding-block:9px}
+}
+.gu-hint, .gu-stamp, .gu-status-row, .gu-tip { font-size: 12px; color: var(--muted) }
+.gu-tip { margin-bottom: 14px }
+.gu-hint, .gu-status { margin-top: 13px }
+.gu-bar, .gu-status-row { display: flex; gap: 10px; align-items: center }
+.gu-status-row { padding: 10px 15px }
+.gu-status-row + .gu-status-row { border-top: 1px solid var(--line) }
+.gu-status-row strong { color: var(--text); font-size: 13px; overflow-wrap: anywhere }
+.gu-status-row > span { flex: 1; overflow-wrap: anywhere }
+.gu-status-row .gu-error { color: var(--orange) }
+.gu-status-row svg { flex: none }
+.gu-device { color: var(--blue); white-space: nowrap }
+.gu-retry { display: grid; place-items:center; flex: 0 0 26px; height: 26px; border-radius: 7px; color:var(--muted) }
+.gu-retry:hover { color:var(--blue); background:var(--tint) }
+.gu-bar .gu-heading { flex:1; min-width:0; white-space:nowrap }
+.gu-heading strong,.gu-model { min-width:0; overflow:hidden; text-overflow:ellipsis }
+.gu-choice [data-select="host"] { max-width:192px; text-overflow:ellipsis }
+.gu-meter.gu-unknown { background: repeating-linear-gradient(110deg,var(--line) 0 3px,transparent 3px 6px) }
+.gu-line > span, .gu-owners > div > span { overflow-wrap:anywhere }
