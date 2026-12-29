@@ -9,6 +9,7 @@
  const select=(key,label,opts)=>`<label>${label}<select class="field" name="${key}">${opts}</select></label>`;
  const option=(value,label,chosen)=>`<option value="${esc(value)}" ${chosen?'selected':''}>${esc(label)}</option>`;
  const findSession=id=>S.sessions.find(s=>s.key===id);
+ const {visible,selected}=UC.activity;
  let art='',serial=0;
  const keys=new Map();
  function key(x){if(!keys.has(x))keys.set(x,'k'+(++serial));return keys.get(x)}
@@ -41,7 +42,7 @@
   if(h.check)return h.check;
   if(h.info&&!force&&!h.problem)return h.info;
   h.check=rpc('inspect',{alias:h.alias}).then(info=>{
-   h.info=info;h.online=true;h.problem='';return info
+   h.info=info;h.online=true;UC.activity.inspected(h);h.problem='';return info
   }).catch(e=>{h.problem=e.message;h.online=false;throw e}).finally(()=>{h.check=null;syncUI()});
   return h.check
  }
@@ -60,7 +61,7 @@
  };
  async function load(first){
   const r=await rpc('inventory');
-  S.compat=r.compat===true;S.account=r.account;S.default=r.default;
+  S.removed=r.removed||[];S.compat=r.compat===true;S.account=r.account;S.default=r.default;
   S.hosts=r.hosts.map(d=>{
    const h=host(d.id)||{gpus:[],info:null};
    return Object.assign(h,d,{name:d.local?'这台 Mac':d.alias,online:d.local||d.connected})
@@ -68,8 +69,9 @@
   if(first||!host(S.host))S.host=host(r.default)?.id||'local';
   const h=host(S.host);
   rebuild();
-  if(first)UC.appearance(r.theme,false);
+  if(first){UC.setDesign(r.accent,r.layout);UC.appearance(r.theme,false)}
   go(first?'home':S.page);
+  if(!first&&S.page==='home')UC.activity.refresh(true);
   const local=host('local');
   if(local)inspect(local,true).then(()=>{if(S.page==='chat'||S.page==='projects')refreshTable()}).catch(report);
   if(!h.local&&(h.saved||h.online))inspect(h,true).then(refreshTable).catch(report);
@@ -80,20 +82,34 @@
  A.theme=()=>{};
  function info(h){return `<span class="uc-flex"><i class="uc-dot ${h.online?'':'off'}"></i>${h.local?'本机':h.online?'已连接':h.saved?'已保存登录方式':'待连接'}</span>`}
  function paths(h){return S.projects.filter(p=>p.host===h.id)}
- const colors=['#4183ff','#8765f2','#14a6b1'];
+function folder(kind){
+ const id='hm-folder-'+kind;
+ const [a,b,c,d]=[['#82c5ff','#2782fa','#57a3f5','#1267df'],['#c7bcff','#8a75ec','#a395f4','#7257d6'],['#86e1eb','#26acc9','#57c1d2','#088baa'],['#b0c1dc','#7390bd','#8ca3cb','#627fa6']][kind%4];
+ return `<svg class="folder" viewBox="0 0 64 56" aria-hidden="true">
+ <defs><linearGradient id="${id}" x1="0" y1="0" x2="0.3" y2="1"><stop stop-color="${a}"/><stop offset=".48" stop-color="${c}"/><stop offset="1" stop-color="${b}"/></linearGradient>
+ <linearGradient id="${id}a" x1="0" y1="0" x2="0" y2="1"><stop stop-color="${c}"/><stop offset="1" stop-color="${d}"/></linearGradient></defs>
+ <path d="M3 44V10Q3 4 9 4H23Q26 4 29 7L31 9H54Q61 9 61 15V43Q61 49 54 49H10Q3 49 3 44Z" fill="url(#${id}a)"/>
+ <path d="M4 15Q4 10 10 10H29L26 8H9Q4 8 4 13Z" fill="#ffffff24"/>
+ <rect x="8" y="14" width="48" height="32" rx="3" fill="#fff" opacity=".68"/>
+ <rect x="6" y="16.5" width="52" height="31" rx="3" fill="#fff"/>
+ <path d="M2 25Q1.6 19.5 7.3 19.5H56.7Q62.4 19.5 62 25L60 45Q59.4 51 53.4 51H10.6Q4.6 51 4 45Z" fill="url(#${id})"/>
+ <path d="M3 22Q4 19.8 7.2 19.8H57Q60 19.8 61 22" stroke="#ffffff91" stroke-width=".9" fill="none"/></svg>`
+}
+
  function recents(){
-  const all=S.sessions.slice(0,4);
+  const all=S.sessions.filter(visible).sort((a,b)=>(b.updated||0)-(a.updated||0)).slice(0,4);
   return all.length?all.map(row).join(''):empty('在左侧选择设备并检测可续接的会话')
  }
  function row(s){
-  return `<button class="hm-session" title="${esc(s.cwd)}" data-uc="resume:${s.key}">${badge(UC.name(s.agent),38)}<span class="hm-detail"><b class="cut">${esc(s.title)}</b><small class="cut">${UC.name(s.agent)} · ${esc(host(s.host).name)} · ${esc(s.group||dirName(s.cwd))}</small></span>${s.pinned?icon('pin',14):''}${s.managed?'<span class="pill">图形会话</span>':''}<time>${esc(date(s.updated))}</time>${icon('chevron-right',14)}</button>`
+  return `<button class="hm-session" title="${esc(s.cwd)}" data-uc="resume:${s.key}">${badge(UC.name(s.agent),38)}<span class="hm-detail"><b class="cut">${esc(s.title)}</b><small class="cut">${UC.name(s.agent)} · ${esc(host(s.host).name)} · ${esc(s.group||dirName(s.cwd))}</small></span>${s.pinned?icon('pin',14):''}${s.managed?'<span class="pill">图形会话</span>':'<span class="pill hm-cli">终端会话</span>'}<time>${esc(date(s.updated))}</time>${icon('chevron-right',14)}</button>`
  }
  function title(t,target){return `<div class="hm-title"><h2>${t}</h2>${act('go:'+target,'查看全部'+icon('chevron-right',14),'uc-flex')}</div>`}
  function resources(){
-  const eligible=S.hosts.filter(h=>h.monitor),done=eligible.filter(h=>h.gpuTime&&!h.gpuError),cards=done.flatMap(h=>h.gpus);
+  if(selected()?.local)return title('GPU 资源','gpu')+empty('当前为本机。切换到 SSH 设备可查看远程 GPU。')+act('activityHosts','选择设备','btn ghost');
+  const eligible=S.hosts.filter(h=>h.monitor&&(!selected()||h===selected())),done=eligible.filter(h=>h.gpuTime&&!h.gpuError),cards=done.flatMap(h=>h.gpus);
   const unused=g=>g.ownersKnown&&!g.owners.length&&g.util===0&&g.used===0&&g.free!=null;
   let sum=cards.length,free=cards.filter(unused).length,unknown=cards.filter(g=>!g.ownersKnown||g.used==null||g.util==null||g.free==null).length;
-  const keys=[['确认空闲',free,'#5285ff'],['有占用',sum-free-unknown,'#92ccfa'],['待确认',unknown,'#a38afa']];let start=0;
+  const keys=[['确认空闲',free,'var(--ringA)'],['有占用',sum-free-unknown,'var(--ringB)'],['待确认',unknown,'var(--ringC)']];let start=0;
   return `${title('GPU 资源','gpu')}
    <div class="hm-gbody"><button class="hm-wheel" data-uc="go:gpu"><svg viewBox="0 0 130 130" fill="none"><g transform="rotate(-90,65,65)"><circle cx="65" cy="65" r="56" stroke="var(--hover)" stroke-width="14"/>
    ${keys.map(([t,n,c])=>{const offset=start,len=n/(sum||1)*100;start+=len;return n?`<circle cx="65" cy="65" r="56" stroke="${c}" stroke-width="14" pathLength="100" stroke-dasharray="${Math.max(.2,len-1.2)} 100" stroke-dashoffset="${-offset-.6}"/>`:''}).join('')}</g></svg>
@@ -103,16 +119,17 @@
    ${done.length<eligible.length?act('go:gpu','检测监控主机','btn ghost'):''}`
  }
  UC.pages.home=root=>{
-  const h=host(S.host),p=paths(h);
-  const fronts=[...p,...S.projects.filter(x=>x.host!==h.id)].slice(0,3);
-  root.innerHTML=`<main class="hm lv-home"><section class="hm-hero">${art||(art=tide())}<div>
-  <h1>欢迎回来，${esc(S.account)}</h1><p>${S.hosts.length-1} 个 SSH 设备，${S.sessions.length} 条可见会话，${S.projects.length} 个项目目录</p>
-  <div class="hm-actions">${act('new',icon('plus')+' 新建会话','btn primary')}${act('shell:'+h.id,icon('square-terminal')+' 打开终端')}</div></div></section>
+  const h=selected()||host(S.host),p=paths(h);
+  const fronts=[...p,...S.projects.filter(x=>x.host!==h.id&&visible(x))].slice(0,3);
+  root.innerHTML=`<main class="hm lv-home"><section class="hm-hero"><div class="hm-hello">${art||(art=tide())}<div class="hm-greeting">
+  <h1>${selected()?esc(h.name):'欢迎回来，'+esc(S.account)}</h1><p>${selected()?(h.local?'本机':h.online?'SSH 已连接':'待连接'):(S.hosts.length-1)+' 台 SSH 设备'} · ${S.sessions.filter(visible).length} 条会话 · ${S.projects.filter(visible).length} 个项目</p>
+  <div class="hm-actions">${act('new',icon('plus')+' 新建会话','btn primary')}${act('shell:'+h.id,icon('square-terminal')+' 打开终端')}</div></div></div><section id="activity" aria-label="工作活跃度"></section></section>
   <div class="hm-grid"><div class="hm-left"><section class="card hm-sessions">${title('最近会话','chat')}<div class="hm-list">${recents()}</div></section>
-  <section class="hm-projects">${title('常用项目','projects')}<div class="hm-cards">${!fronts.length?empty('暂无项目。打开终端，或从 VS Code 最近使用的目录开始。'):fronts.map((p,i)=>`<button class="card" data-uc="dir:${p.id}" title="${esc(p.dir)}"><span class="hm-picon" style="--accent:${colors[i]}">${icon('folder',19)}</span><b class="cut">${esc(p.name)}</b>${icon('arrow-up-right',15)}<small>${icon('server',13)}${esc(host(p.host).name)}</small></button>`).join('')}</div></section></div>
+  <section class="hm-projects">${title('常用项目','projects')}<div class="hm-cards">${!fronts.length?empty('暂无项目。打开终端，或从 VS Code 最近使用的目录开始。'):fronts.map((p,i)=>`<button class="card" data-uc="dir:${p.id}" title="${esc(p.dir)}">${folder(i)}<b class="cut">${esc(p.name)}</b>${icon('arrow-up-right',15)}<small>${icon(host(p.host).local?'laptop':'server',13)}<span class="cut">${esc(host(p.host).name)}</span></small></button>`).join('')}</div></section></div>
   <div class="hm-right"><section class="hm-gpu card lv-summary">${resources()}</section><section class="card lv-host"><div class="uc-hflex"><h3>当前设备</h3>${info(h)}</div>
   <b class="cut">${esc(h.name)}</b><p class="uc-hint">${esc(h.problem||(h.check?'正在读取会话索引…':h.info?agents.filter(a=>h.info.paths[a]).map(UC.name).join(' · ')||'未检测到 AI 引擎':'选择设备后可检测 CLI 和会话'))}</p>
-  <div class="uc-flex">${act('device:'+h.id,'设备详情')}${S.compat&&!h.local?act('room:'+h.id,'进入工作区','btn primary'):''}</div></section></div></div></main>`
+  <div class="uc-flex">${act('device:'+h.id,'设备详情')}${S.compat&&!h.local?act('room:'+h.id,'进入工作区','btn primary'):act('shell:'+h.id,'打开终端','btn primary')}</div></section></div></div></main>`;
+  UC.activity.bind(root.querySelector('#activity'))
  };
  function refreshTable(){
   const list=document.querySelector('#lv-list');
@@ -188,7 +205,7 @@
    h=host(x.target.value);const dirs=paths(h);
    const can=S.compat&&!h.local&&opts.gpu==null;
    x.mode.innerHTML=(can?option('graph','图形会话',opts.mode!=='terminal'):'')+option('terminal','交互终端',!can||opts.mode==='terminal');
-   x.cwd.value=(dirs.find(p=>p.id===opts.project)||dirs[0])?.dir||'~/';
+   x.cwd.value=opts.cwd&&opts.host===h.id?opts.cwd:((dirs.find(p=>p.id===opts.project)||dirs[0])?.dir||'~/');
    m.querySelector('datalist').innerHTML=dirs.map(p=>option(p.dir,p.name)).join('');
    m.querySelector('#lv-gpu').innerHTML=opts.gpu!=null&&opts.host===h.id?`<p class="pill">CUDA_VISIBLE_DEVICES=${+opts.gpu}</p><p class="uc-hint">仅为此终端设置设备可见性，不会锁卡或启动实验。</p>`:'';
    draw()
@@ -202,6 +219,30 @@
   }
  };
 
+ async function visibility(alias,excluded,button){
+  button.disabled=true;
+  try{
+   await rpc('preferences',{alias,excluded});
+   await load(false);
+   toast(excluded?'已从本应用移除设备':'已恢复设备')
+  }catch(e){report(e)}finally{button.disabled=false}
+ }
+ A.removeDevice=id=>{
+  const h=host(id);
+  if(!h||h.local)return;
+  if(UC.rooms.has('w-'+h.id)||UC.hasTerminal(h.alias)){
+   return toast('此设备还有打开的工作区或终端，请保存工作并在重启应用后移除。')
+  }
+  const panel=modal('从设备列表移除？',`<p>${esc(h.name)}</p>
+   <p class="subtitle">从本应用的设备、项目、会话和 GPU 列表移除，保留 SSH 配置、钥匙串和文件。可在「设置」中恢复。</p>
+   <div class="uc-footer"><button class="btn" data-cancel>取消</button><button class="btn primary" data-confirm>移除设备</button></div>`,420);
+  panel.querySelector('[data-cancel]').onclick=closeModal;
+  panel.querySelector('[data-confirm]').onclick=e=>visibility(h.alias,true,e.currentTarget)
+ };
+ A.restoreDevices=()=>{
+  const panel=modal('已移除的设备',S.removed.map(alias=>`<button class="uc-row"><span class="cut">${esc(alias)}</span><span style="margin-left:auto;color:var(--blue)">恢复</span></button>`).join(''),430);
+  panel.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>visibility(S.removed[i],false,b))
+ };
  A.device=id=>{
   const h=host(id);if(!h)return;
   const m=modal(h.name,`<div class="uc-hflex">${info(h)}<span class="uc-hint">${h.saved?'已保存登录方式 · ':''}${esc(h.user)}</span></div>
@@ -209,7 +250,7 @@
   <div class="lv-engines">${agents.map(a=>`<div>${badge(UC.name(a),27)} ${UC.name(a)}<span>${h.info?h.info.paths[a]?'已安装':'未检测到':'待检测'}</span></div>`).join('')}</div>
   <div class="uc-hint" id="lv-error">${esc(h.problem||'')}</div>
   ${h.local?'':`<label class="uc-flex" style="font-size:13px;margin:10px 0"><input type="checkbox" ${h.monitor?'checked':''}>纳入 GPU 监测</label><div class="uc-hflex">${S.compat?`<button class="btn" data-do="keychain">${h.saved?'管理钥匙串':'记住密码'}</button>`:act('guide','连接指南')}<button class="btn" data-do="login">系统终端登录</button><button class="btn" data-do="detect">连接并检测</button></div>`}
-  <div class="uc-footer">${act('shell:'+id,'交互终端')}${S.compat&&!h.local?act('room:'+id,'图形工作区'):''}<button class="btn primary" data-do="open">新建会话</button></div>`);
+  <div class="uc-footer">${h.local?'':act('removeDevice:'+id,'移除设备','btn ghost')}${act('shell:'+id,'交互终端')}${S.compat&&!h.local?act('room:'+id,'图形工作区'):''}<button class="btn primary" data-do="open">新建会话</button></div>`);
   m.querySelectorAll('[data-do]').forEach(b=>b.onclick=async()=>{
    const op=b.dataset.do;S.host=id;status();rail();
    if(op==='open')return UC.newChat({host:id});
@@ -235,7 +276,7 @@
   field.oninput=()=>{const q=field.value.toLowerCase();list.innerHTML=all.filter(row=>row.join(' ').toLowerCase().includes(q)).map(([action,title,meta])=>act(action,`<span class="cut">${esc(title)}</span><span class="cut">${esc(meta)}</span>`,'uc-row')).join('')||empty('没有匹配结果')};
   field.onkeydown=e=>{if(!e.isComposing&&e.key==='Enter'){e.preventDefault();list.querySelector('button')?.click()}};field.oninput()
  };
- A.about=()=>modal('关于 Unify Coding',`<div class="ctl-about">${UC.logo}<h2>Unify Coding 1.0.0</h2>
+ A.about=()=>modal('关于 Unify Coding',`<div class="ctl-about">${UC.logo}<h2>Unify Coding 1.1.0</h2>
    <p>本机与 SSH 工作区 · ${S.compat?'兼容模式':'独立模式'}</p>
    <p class="uc-hint">${S.compat?'已启用这台 Mac 的 AgentDeck 兼容组件。请勿在两个应用中同时操作同一会话。':'会话在所选设备的 CLI 中运行，沿用该设备的登录与模型设置。'}</p>
    <p class="uc-hint">© 2026 Unify Coding contributors · MIT</p></div>`);
@@ -249,10 +290,11 @@
   <div class="uc-footer"><button class="btn primary" id="guide-reload">刷新设备列表</button></div></section>`,520).querySelector('#guide-reload').onclick=()=>{closeModal();A.reload().catch(report)};
 
  UC.pages.settings=root=>{
-  root.innerHTML=`<section class="ctl-settings"><h1 class="page-title">设置</h1><section class="card"><h2>外观</h2><div class="ctl-themes">${[['light','浅色'],['dark','深色'],['auto','跟随系统']].map(([mode,t])=>`<button class="${mode===S.theme?'on':''}" data-mode="${mode}"><div class="ctl-demo ${mode}"><div></div><div></div><div></div></div><span class="uc-flex">${t}</span></button>`).join('')}</div></section>
+  root.innerHTML=`<section class="ctl-settings"><h1 class="page-title">设置</h1><section class="card"><div class="uc-hflex"><h2>外观</h2>${act('appearance',icon('sliders-horizontal')+' 外观与布局')}</div><div class="ctl-themes">${[['light','浅色'],['dark','深色'],['auto','跟随系统']].map(([mode,t])=>`<button class="${mode===S.theme?'on':''}" data-mode="${mode}"><div class="ctl-demo ${mode}"><div></div><div></div><div></div></div><span class="uc-flex">${t}</span></button>`).join('')}</div></section>
    <section class="card"><div class="uc-hflex"><h2>设备与登录</h2>${act('guide','连接指南')}</div><p class="subtitle">选择主机可登录 SSH、检测引擎或设置 GPU 监测。</p>
    <label class="uc-hflex" style="margin:16px 0">启动时选择<select class="field" style="width:55%" id="lv-default">${S.hosts.map(h=>option(h.id,h.name,h.id===S.default)).join('')}</select></label>
    ${S.hosts.map(h=>act('device:'+h.id,`${icon(h.local?'laptop':'server')}${esc(h.name)}<span style="margin-left:auto" class="muted">${h.local?'本机':h.monitor?'监测 GPU':'未监测'} · ${h.saved?'钥匙串':h.local?'本机凭据':'SSH'}</span>${icon('chevron-right')}`,'uc-row')).join('')}
+   ${S.removed?.length?act('restoreDevices','已移除的设备（'+S.removed.length+'）','btn ghost'):''}
    </section>${act('about','关于 Unify Coding')}</section>`;
   const initial=root.querySelector('#lv-default');
   initial.onchange=async()=>{

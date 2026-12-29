@@ -19,7 +19,7 @@ if [[ -e "$app" || -L "$app" ]]; then
 fi
 
 # Only these modules are shipped. Keep development files and caches out.
-resources=(app/service.py app/compat.py app/standalone.py app/discover.py
+resources=(app/service.py app/compat.py app/standalone.py app/discover.py app/activity.py
            app/gpu.py app/native.py app/pty_session.py LICENSE THIRD-PARTY-NOTICES.txt)
 for source in "${resources[@]}" third_party/xterm/{xterm.js,xterm.css,LICENSE}; do
     if [[ ! -s "$source" ]]; then
@@ -71,8 +71,8 @@ cat > "$contents/Info.plist" <<'PLIST'
   <key>CFBundleIdentifier</key><string>app.unifycoding.desktop</string>
   <key>CFBundleExecutable</key><string>UnifyCoding</string>
   <key>CFBundlePackageType</key><string>APPL</string>
-  <key>CFBundleVersion</key><string>100</string>
-  <key>CFBundleShortVersionString</key><string>1.0.0</string>
+  <key>CFBundleVersion</key><string>110</string>
+  <key>CFBundleShortVersionString</key><string>1.1.0</string>
   <key>CFBundleIconFile</key><string>AppIcon.icns</string>
   <key>LSMinimumSystemVersion</key><string>13.0</string>
   <key>LSApplicationCategoryType</key><string>public.app-category.developer-tools</string>
@@ -100,4 +100,4 @@ if [[ -e "$app" ]]; then
     mv "$app" "$stage/previous.app"
 fi
 mv "$bundle" "$app"
-printf 'Built and verified Unify Coding 1.0.0 (arm64, x86_64)\n'
+printf 'Built and verified Unify Coding 1.1.0 (arm64, x86_64)\n'

@@ -19,40 +19,50 @@ function badge(name,size=38){
 let toastTimer,origin;
 function toast(str){clearTimeout(toastTimer);$('uc-toast').textContent=str;$('uc-toast').hidden=false;toastTimer=setTimeout(()=>$('uc-toast').hidden=true,2600)}
 function modal(title,body,width=480){
+ $('mask').classList.remove('uc-appearance');
  if($('mask').hidden)origin=document.activeElement;
  $('modalBody').replaceWith($('modalBody').cloneNode(false));$('mask').hidden=false;$('modal').style.width=width+'px';$('modalTitle').textContent=title;$('modalBody').innerHTML=body;$('mask').scrollTop=0;$('uc').inert=true;
  requestAnimationFrame(()=>{if(!$('mask').hidden)($('modalBody').querySelector('[autofocus]')||$('modal')).focus({preventScroll:true})});return $('modalBody')
 }
-function closeModal(){$('mask').hidden=true;$('uc').inert=false;$('modalBody').replaceChildren();if(origin?.isConnected)origin.focus({preventScroll:true});origin=null}
+function closeModal(){
+ $('mask').hidden=true;$('mask').classList.remove('uc-appearance');$('uc').inert=false;$('modalBody').replaceChildren();
+ const focus=origin?.isConnected?origin:origin?.dataset?.uc==='appearance'?document.querySelector('#tools [data-uc=appearance]'):null;
+ focus?.focus({preventScroll:true});origin=null
+}
 function tool(id,n,title,extra=''){return `<button class="iconbtn ${extra}" data-uc="${id}" title="${title}" aria-label="${title}">${icon(n,18)}</button>`}
 function tide(){
- let a='',b='',c='';
- function point(u,v){
-  let x=u*900, h=(x,m,s)=>Math.exp(-((x-m)**2)/s/s);
-  let y=146+v*46-40*h(x,240+220*v,100)-128*h(x,630+160*v,159-42*v)*(1-v*.42)+42*h(x,410+155*v,120)-30*h(x,945,150)+20*v*Math.sin(x/82+v);
-  return [x.toFixed(1),y.toFixed(1)]
- }
- for(let i=0;i<=62;i++){
-  let v=i/62,p='';for(let j=0;j<=120;j++)p+=(j?'L':'M')+point(j/120,v).join(' ');
-  a+=`<path d="${p}" stroke-opacity="${(.38+.43*Math.pow(Math.cos(v*3.8),4)).toFixed(2)}"/>`;
-  if(!i)c=`<path d="${p}V220H0Z" fill="url(#wash)" stroke="none"/>`
- }
- for(let j=0;j<110;j++){
-  let p='';for(let i=0;i<=24;i++)p+=(i?'L':'M')+point((j+.92*i)/110,i/24).join(' ');
-  b+=`<path d="${p}"/>`
- }
- let dots='';for(let i=0;i<62;i++)dots+=`<circle cx="${(i*169)%680+204}" cy="${(i*29)%174+5}" r="${i%13?1:2.3}" opacity="${.27+(i%4)*.14}"/>`;
- return `<svg class="tide" viewBox="0 0 900 204" preserveAspectRatio="none" aria-hidden="true"><defs>
- <linearGradient id="ink"><stop stop-color="#408bff" stop-opacity="0"/><stop offset=".32" stop-color="#62b6ff" stop-opacity=".78"/><stop offset=".64" stop-color="#3268ff"/><stop offset=".86" stop-color="#4856ff"/><stop offset="1" stop-color="#71bbff"/></linearGradient>
- <linearGradient id="wash" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#467aff" stop-opacity=".3"/><stop offset=".54" stop-color="#559aff" stop-opacity=".14"/><stop offset="1" stop-color="#c8e6ff" stop-opacity="0"/></linearGradient>
- </defs><g fill="none" stroke="url(#ink)" stroke-width=".92">${c}${a}</g><g fill="none" opacity=".19" stroke="#5079ff" stroke-width=".7">${b}</g>
- <g fill="#5588ff">${dots}</g></svg>`
+ const rays=(n,shape,stops)=>Array.from({length:n},(_,i)=>{
+  const t=i/(n-1);
+  return `<path d="${shape(t)}" stroke-opacity="${stops(t)}"/>`;
+ }).join('');
+ const crest=t=>`M -10 ${116+t*23}
+ C 52 ${112+34*t} 74 ${71+38*t} 178 ${102+t*19}
+ S 264 ${128-29*t} 332 ${66+32*t}
+ S 444 ${22+65*t} 538 ${88+45*t}`;
+ const veil=t=>`M -10 ${118+48*t} C 120 ${62+67*t} 148 ${160-21*t} 240 ${117-11*t} S 321 ${47+75*t} 437 ${79+7*t} S 521 ${60+24*t} 530 65`;
+ const stars=Array.from({length:32},(_,i)=>`<circle cx="${168+(i*41)%268}" cy="${5+(i*71)%101}" r="${i%8===0?1.22:.75}" opacity="${.16+(i%6)/11}"/>`).join('');
+ const lineArt=`<svg class="wave" viewBox="0 0 525 147" preserveAspectRatio="none" aria-hidden="true">
+ <defs>
+  <linearGradient id="ribbon" x1="0" x2="1" y1=".5" y2=".48">
+    <stop stop-color="var(--waveB)" stop-opacity=".03"/><stop offset=".27" stop-color="var(--waveA)"/>
+    <stop offset=".49" stop-color="var(--waveD)"/><stop offset=".71" stop-color="var(--waveB)"/><stop offset=".93" stop-color="var(--waveC)"/></linearGradient>
+  <linearGradient id="ribbonFill" x1="0" x2="0" y1=".23" y2="1">
+   <stop stop-color="var(--waveB)" stop-opacity=".57"/><stop offset=".64" stop-color="var(--waveA)" stop-opacity=".18"/><stop offset="1" stop-color="var(--waveA)" stop-opacity="0"/></linearGradient>
+  <linearGradient id="veil" x1="0" x2="1" y1="0" y2="0">
+    <stop stop-color="var(--waveC)" stop-opacity="0"/><stop offset=".38" stop-color="var(--waveB)" stop-opacity=".65"/>
+    <stop offset=".6" stop-color="var(--waveD)"/><stop offset=".98" stop-color="var(--waveA)"/></linearGradient>
+ </defs>
+ <g fill="var(--waveD)">${stars}</g>
+ <path fill="url(#ribbonFill)" d="${crest(0)} L538 160H-10Z"/>
+ <g stroke="url(#ribbon)" stroke-width="1" fill="none">${rays(22,crest,t=>.88-.67*t)}</g>
+ <g stroke="url(#veil)" stroke-width=".88" fill="none">${rays(17,veil,t=>.58-.48*t)}</g>
+ </svg>`;
+ return lineArt
 }
-
 const auth=new URLSearchParams(location.hash.slice(1)).get('key');
 history.replaceState(null,'','/');
-const pages={},actions={},rooms=new Map(),nav={home:['layout-dashboard','工作台'],chat:['messages-square','AI 会话'],projects:['folder-closed','项目目录'],gpu:['cpu','GPU 资源'],terminal:['square-terminal','终端'],settings:['settings-2','设置']};
-const S={page:'home',host:'local',account:'',projects:[],hosts:[],sessions:[],tabs:['home'],collapsed:innerWidth<1020,theme:'auto'};
+const pages={},actions={},rooms=new Map(),nav={home:['home','工作台'],chat:['messages-square','AI 会话'],projects:['folder-closed','项目目录'],gpu:['cpu','GPU 资源'],terminal:['square-terminal','终端'],settings:['settings-2','设置']};
+const S={page:'home',host:'local',account:'',projects:[],hosts:[],sessions:[],tabs:['home'],collapsed:innerWidth<1020,folds:new Set(),theme:'auto',accent:'ocean',layout:'standard'};
 const name=a=>a==='Claude'?'Claude Code':a,host=id=>S.hosts.find(h=>h.id===id),project=id=>S.projects.find(p=>p.id===id);
 const report=e=>toast(e.message||'请求失败，请稍后重试');
 async function rpc(op,params={}){
@@ -60,37 +70,119 @@ async function rpc(op,params={}){
  const data=await response.json();if(!response.ok)throw Error(data.error||'无法获取工作区信息。');return data
 }
 const auto=matchMedia('(prefers-color-scheme: dark)');
+const modes={light:'浅色',dark:'深色',auto:'跟随系统'};
+const accents={ocean:'海洋蓝',ice:'冰川蓝',iris:'鸢尾蓝'};
+const layouts={standard:'双栏',compact:'紧凑双栏',focus:'全宽日历'};
+const explanations={
+ standard:'欢迎区和热力图并排显示，下方排列会话、项目、GPU 和当前设备。',
+ compact:'缩短欢迎区和会话行高，为小屏幕留出更多空间。',
+ focus:'热力图占满工作台宽度，方便查看每日活动。'
+};
+// Serialize clicks so a slow write cannot undo a later selection.
+let preferenceWrite=Promise.resolve();
+function saveAppearance(values){
+ preferenceWrite=preferenceWrite.then(()=>rpc('preferences',values)).catch(report)
+}
 function appearance(t,save=true){
+ if(!Object.hasOwn(modes,t))t='auto';
  S.theme=t;document.documentElement.dataset.theme=t==='auto'?(auto.matches?'dark':'light'):t;
  window.webkit?.messageHandlers?.ucAppearance?.postMessage(t);
- if(save)rpc('preferences',{theme:t}).catch(report);
+ if(save)saveAppearance({theme:t});
  for(const r of rooms.values())tell(r);
- toolbar();if(S.page==='settings')go('settings')
+ toolbar();
+ if(S.page==='settings')document.querySelectorAll('.ctl-themes [data-mode]').forEach(b=>b.classList.toggle('on',b.dataset.mode===t));
+ updateChoices()
 }
+function setDesign(accent,layout,save=false){
+ S.accent=Object.hasOwn(accents,accent)?accent:'ocean';
+ S.layout=Object.hasOwn(layouts,layout)?layout:'standard';
+ document.documentElement.dataset.accent=S.accent;
+ document.documentElement.dataset.layout=S.layout;
+ if(save)saveAppearance({accent:S.accent,layout:S.layout});
+ updateChoices()
+}
+function updateChoices(){
+ const panel=$('modalBody').querySelector('.uc-design');
+ if(!panel)return;
+ panel.querySelectorAll('[data-option]').forEach(b=>{
+  const active=S[b.dataset.option]===b.value;
+  b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active))
+ });
+ panel.querySelector('.uc-layout-hint').textContent=explanations[S.layout]
+}
+actions.appearance=()=>{
+ const icons={light:'sun',dark:'moon',auto:'monitor'};
+ const group=(option,title,choices)=>`<div class="uc-design-group">
+  <span>${title}</span><div class="seg" role="group" aria-label="${title}">
+  ${Object.entries(choices).map(([key,label])=>`<button data-option="${option}" value="${key}">${option==='theme'?icon(icons[key]):''}${label}</button>`).join('')}
+  </div></div>`;
+ const body=modal('外观与布局',`<div class="uc-design">
+  ${group('theme','外观',modes)}${group('accent','主题配色',accents)}${group('layout','工作台布局',layouts)}
+  <p class="uc-layout-hint muted"></p>
+  <div class="uc-footer"><button class="btn primary" data-done>完成</button></div></div>`,468);
+ $('mask').classList.add('uc-appearance');
+ body.querySelector('[data-done]').onclick=closeModal;
+ body.querySelectorAll('[data-option]').forEach(b=>b.onclick=()=>{
+  if(b.dataset.option==='theme')appearance(b.value);
+  else setDesign(b.dataset.option==='accent'?b.value:S.accent,b.dataset.option==='layout'?b.value:S.layout,true)
+ });
+ updateChoices()
+};
 auto.addEventListener('change',()=>{if(S.theme==='auto')appearance('auto',false)});
+actions.fold=(id,button)=>{
+ if(S.folds.has(id))S.folds.delete(id);else S.folds.add(id);
+ button.setAttribute('aria-expanded',String(!S.folds.has(id)));
+ $('group-'+id).hidden=S.folds.has(id)
+};
 function rail(){
  document.documentElement.classList.toggle('compact',S.collapsed);
  const item=k=>`<button class="uc-nav ${(S.page.startsWith('w-')?'chat':S.page)===k?'active':''}" data-uc="go:${k}" title="${nav[k][1]}">${icon(nav[k][0],18)}<span class="uc-hide">${nav[k][1]}</span></button>`;
+ const group=(id,title,body)=>{
+  const open=S.collapsed||!S.folds.has(id);
+  return `<div class="uc-rail-group">
+   <button class="rail-cap uc-hide" data-uc="fold:${id}" aria-expanded="${open}" aria-controls="group-${id}">${title}${icon('chevron-down',14)}</button>
+   <div id="group-${id}" ${open?'':'hidden'}>${body}</div></div>`
+ };
+ const devices=S.hosts.map(h=>`<button class="uc-device ${h.id===S.host?'sel':''}" data-uc="device:${esc(h.id)}" title="${esc(h.name)} · ${h.online?'已连接':h.saved?'已保存登录方式':'未连接'}">
+  ${icon(h.local?'laptop':'server',18)}<span class="uc-hide cut">${esc(h.name)}</span><i class="uc-dot ${h.online?'':'off'}"></i></button>`).join('');
  const pos=$('railScroll')?.scrollTop||0;
- $('rail').innerHTML=`<button class="brand" data-uc="go:home">${logo}<span class="uc-hide">Unify Coding</span></button><div id="railScroll">${Object.keys(nav).slice(0,-1).map(item).join('')}<div class="rail-cap"><span class="uc-hide">我的设备</span>${tool('reload','refresh-cw','重新读取 SSH 和 VS Code')}</div>
- ${S.hosts.map(h=>`<button class="uc-device ${h.id===S.host?'sel':''}" data-uc="device:${h.id}" title="${esc(h.name)} · ${h.online?'已连接':h.saved?'已保存登录方式':'未连接'}">${icon(h.local?'laptop':'server',16)}<span class="uc-hide cut">${esc(h.name)}</span><i class="uc-dot ${h.online?'':'off'}"></i></button>`).join('')}</div>
- <div class="rail-bottom">${item('settings')}<button class="uc-me" data-uc="about"><span class="uc-avatar">${esc(S.account.slice(0,2).toUpperCase())}</span><span class="uc-hide cut"><b>${esc(S.account)}</b><small>本机工作区 · 1.0</small></span>${icon('chevrons-up-down',15)}</button></div>`;
+ $('rail').innerHTML=`<button class="brand" data-uc="go:home" title="Unify Coding">${logo}<span class="uc-hide">Unify Coding</span></button>
+  <button class="uc-find" data-uc="search" title="搜索项目、会话和设备 ⌘K">${icon('search',16)}<span class="uc-hide">搜索</span><kbd class="uc-hide">⌘ K</kbd></button>
+  <div id="railScroll">
+   ${group('work','工作空间',Object.keys(nav).slice(0,-1).map(item).join(''))}
+   ${group('devices','我的设备',devices)}
+  </div>
+  <div class="rail-bottom">${item('settings')}
+   <button class="uc-me" data-uc="about" title="关于 Unify Coding">
+    <span class="uc-avatar">${esc(S.account.slice(0,2).toUpperCase())}</span>
+    <span class="uc-hide cut"><b>${esc(S.account)}</b><small>本机工作区</small></span>
+    ${icon('info',16)}
+   </button>
+  </div>`;
  $('railScroll').scrollTop=pos
 }
 function toolbar(){
- $('tools').innerHTML=`${tool('collapse','panel-left','切换导航栏 ⌘B')}<i class="uc-vline"></i><div class="uc-tabs">${S.tabs.map(k=>{
- const [glyph,label]=nav[k]||['messages-square',rooms.get(k)?.h.name||'远程会话'];
- return `<div class="uc-tab ${k===S.page?'on':''}"><button data-uc="go:${k}">${icon(glyph)}<span class="cut">${esc(label)}</span></button>${k==='home'?'':`<button data-uc="hide:${k}" title="收起标签，保留后台会话">${icon('x',13)}</button>`}</div>`
- }).join('')}</div>${tool('new','plus','新建会话 ⌘N')}
- <button class="uc-find" data-uc="search">${icon('search',15)}<span>搜索项目、会话…</span><kbd>⌘ K</kbd></button>
- ${tool('theme',document.documentElement.dataset.theme==='dark'?'sun':'moon','切换主题')}${tool('reload','refresh-cw','刷新配置及已接入的会话')}`;
+ const scope=S.page==='home'&&UC.homeScope?.();
+ const tabs=S.tabs.map(k=>{
+  const [glyph,label]=nav[k]||['messages-square',rooms.get(k)?.h.name||'远程会话'];
+  return `<div class="uc-tab ${k===S.page?'on':''}"><button data-uc="go:${k}">${icon(glyph)}<span class="cut">${esc(label)}</span></button>${k==='home'?'':`<button data-uc="hide:${k}" title="收起标签，保留后台会话">${icon('x',13)}</button>`}</div>`
+ }).join('');
+ $('tools').innerHTML=`${tool('collapse','panel-left','切换导航栏 ⌘B')}
+  <div class="uc-tabs">${tabs}</div>
+  ${scope?`<div class="uc-scope">${icon('chevron-right',14)}<button class="uc-flex" data-uc="${esc(scope.action)}" title="切换设备"><span class="cut">${esc(scope.label)}</span>${icon('chevron-down',14)}</button></div>`:''}
+  ${tool('new','plus','新建会话 ⌘N')}
+  <div class="uc-tool-end">
+   ${tool('reload','refresh-cw','刷新配置及已接入的会话')}
+   ${tool('theme',document.documentElement.dataset.theme==='dark'?'sun':'moon','切换主题')}
+   ${tool('appearance','sliders-horizontal','外观与布局')}
+  </div>`;
  $('tools').querySelector('.on')?.scrollIntoView({inline:'nearest',block:'nearest'})
 }
 function status(){
  const h=host(S.host);if(!h)return;
  const n=S.hosts.filter(x=>x.monitor&&!x.gpuError).flatMap(x=>x.gpus).length;
  $('status').innerHTML=`<button class="uc-flex" data-uc="device:${h.id}"><i class="uc-dot ${h.online?'':'off'}"></i>${h.local?'本地':h.online?'SSH 已连接':'SSH 待连接'} · ${esc(h.name)}</button><button data-uc="go:projects" class="uc-flex">${icon('folder',13)} ${S.projects.filter(p=>p.host===h.id).length} 个目录</button>
- <button class="uc-flex" data-uc="about" style="margin-left:auto">${icon('plug',13)}${S.compat?'兼容模式':'独立模式'} · 1.0.0</button>
+ <button class="uc-flex" data-uc="about" style="margin-left:auto">${icon('plug',13)}${S.compat?'兼容模式':'独立模式'} · 1.1.0</button>
  <button class="uc-flex" data-uc="go:gpu">${icon('cpu',14)}${n?n+' 张 GPU':'GPU 资源'}</button>`
 }
 function go(k){
@@ -157,5 +249,5 @@ async function init(){
  },true);
  try{await UC.start()}catch(e){$('workarea').innerHTML=`<div class="lv-page"><h2>无法读取本机工作区</h2><p>${esc(e.message)}</p><button class="btn" data-uc="reload">重新读取</button></div>`}
 }
-return {S,icon,esc,logo,host,project,nav,pages,go,tab:go,rail,toolbar,status,modal,closeModal,toast,tool,appearance,engineInfo,badge,actions,init,rpc,workspace,rooms,name,report,tide}
+return {S,icon,esc,logo,host,project,nav,pages,go,tab:go,rail,toolbar,status,modal,closeModal,toast,tool,appearance,setDesign,engineInfo,badge,actions,init,rpc,workspace,rooms,name,report,tide}
 })();

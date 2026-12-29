@@ -13,6 +13,11 @@ import tempfile
 import threading
 from contextlib import closing
 
+if __package__:
+    from . import activity
+else:
+    import activity
+
 APP = Path('/Applications/AgentDeck.app')
 LIB = APP / 'Contents/Resources/session_watch'
 STORE = Path.home() / 'Library/Application Support/Unify Coding'
@@ -95,6 +100,11 @@ def index(h):
 def inventory(hub):
     prefs=data(PREF)
     inv=hub.api({'op':'inventory'})
+    excluded=activity.excluded_devices(prefs,ws.LOCAL)
+    inv['removed']=[h['alias'] for h in inv['hosts'] if h['alias'] in excluded]
+    inv['hosts']=[h for h in inv['hosts'] if h['alias'] not in excluded]
+    if 'running' in inv:
+        inv['running']=[r for r in inv['running'] if r.get('alias') not in excluded]
     for entry in inv['hosts']:
         h=hub.hosts[entry['alias']]
         uid=ws.profile_id(h)
@@ -104,8 +114,11 @@ def inventory(hub):
                      user=getpass.getuser() if local else (mark['target'][0] if mark else ''),
                      monitor=not local and uid not in prefs.get('hidden',[]),
                      **index(h))
-    return dict(inv,compat=True,theme=prefs.get('theme','auto'),default=prefs.get('default','local'),
-                account=getpass.getuser())
+    default=prefs.get('default')
+    if not any(h['id']==default for h in inv['hosts']):
+        default='local'
+    return dict(inv,compat=True,theme=prefs.get('theme','auto'),default=default,
+                account=getpass.getuser(), **activity.appearance(prefs))
 
 def terminal(hub,h,cwd,agent,gpu=None):
     if not isinstance(cwd,str) or not cwd.startswith(('~/','/')) or len(cwd)>4096 or re.search(r'[\0-\x1f]',cwd):
@@ -170,6 +183,8 @@ class Connector:
         if op=='preferences':
             with self.prepare:
                 pref=data(PREF)
+                activity.set_appearance(pref,d)
+                activity.set_excluded(pref,d,hub.hosts,ws.LOCAL)
                 if d.get('theme') in ('auto','light','dark'):pref['theme']=d['theme']
                 if 'default' in d:
                     ids={'local'}|{ws.profile_id(h) for h in hub.hosts.values()}
@@ -186,6 +201,10 @@ class Connector:
         if op in ('size','close','input','read'):return hub.api(d)
         h=hub.hosts[d['alias']]
         if op=='recent':return index(h)
+        if op=='activity':
+            if h['alias']==ws.LOCAL:
+                return activity.scan(Path.home())
+            return activity.cached(private(h) if private(h).is_dir() else source(h))
         if op=='gpu' and ws.profile_id(h) in data(PREF).get('hidden',[]):
             raise ValueError('未启用此设备的资源监测。')
         if op=='workspace':

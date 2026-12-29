@@ -11,10 +11,11 @@ import tempfile
 import threading
 
 if __package__:
-    from . import discover, gpu
+    from . import activity, discover, gpu
     from .native import Native, valid_session_id
     from .pty_session import Terminal
 else:
+    import activity
     import discover
     import gpu
     from native import Native, valid_session_id
@@ -64,14 +65,21 @@ def _remote(client, alias, info, module):
     if not python:
         raise ValueError("远程主机上未检测到 Python 3。")
     source = Path(module.__file__).read_bytes()
-    raw = client.run(alias, [python, "-I", "-B", "-"], source, timeout=25)
+    argv = [python, "-I", "-B", "-"]
+    if module is activity:
+        period = activity.window()
+        argv.append(json.dumps(period, separators=(",", ":")))
+        raw = client.run(alias, argv, source, timeout=12, existing_only=True)
+    else:
+        raw = client.run(alias, argv, source, timeout=25)
     if len(raw) > 10 * 1024 * 1024:
         raise ValueError("远程检测结果过大。")
     try:
-        # Both probes emit a single final JSON line after any SSH login banner.
-        return json.loads(raw.rstrip().rpartition("\n")[2])
+        # All probes emit a single final JSON line after any SSH login banner.
+        data = json.loads(raw.rstrip().rpartition("\n")[2])
     except (ValueError, RecursionError) as exc:
         raise ValueError("无法解析远程检测结果，请检查远程 Python 环境。") from exc
+    return activity.validated(data, period) if module is activity else data
 
 
 def _text(value, limit):
@@ -145,6 +153,7 @@ class Connector:
         self._hosts = {}
         self._clients = {}
         self._info = {}
+        self._activity_python = {}
         self._terms = {}
 
     def _check(self):
@@ -155,6 +164,9 @@ class Connector:
         # Keep existing SSH masters and PTYs alive across a configuration reload.
         self._hosts = {item["alias"]: item["folders"] for item in discover.inventory(self.home)}
         self._info.clear()
+        # Refresh interactive tool discovery independently of previously inspected
+        # activity readers. The latter still require a live app-owned SSH master.
+        self._activity_python = {a: p for a, p in self._activity_python.items() if a in self._hosts}
 
     def _validate(self, alias):
         if not self._hosts:
@@ -175,9 +187,14 @@ class Connector:
             self._refresh()
             prefs = _load(self.pref)
             hidden = _hidden(prefs)
+            excluded = activity.excluded_devices(prefs, _LOCAL)
+            removed = []
             account = getpass.getuser()
             hosts = []
             for alias, folders in self._hosts.items():
+                if alias in excluded:
+                    removed.append(alias)
+                    continue
                 local = alias == _LOCAL
                 uid = _host_id(alias)
                 client = self._clients.get(alias)
@@ -191,12 +208,16 @@ class Connector:
             if default not in [item["id"] for item in hosts]:
                 default = "local"
             theme = prefs.get("theme")
-            return dict(compat=False, account=account, hosts=hosts, default=default,
-                        theme=theme if theme in _THEMES else "auto")
+            return dict(compat=False, account=account, hosts=hosts, default=default, removed=removed,
+                        theme=theme if theme in _THEMES else "auto", **activity.appearance(prefs))
 
     def _preferences(self, req):
         with self._lock:
             prefs = _load(self.pref)
+            activity.set_appearance(prefs, req)
+            if "excluded" in req:
+                self._validate(req.get("alias"))
+                activity.set_excluded(prefs, req, self._hosts, _LOCAL)
             if "theme" in req:
                 if req["theme"] not in _THEMES:
                     raise ValueError("无效的主题。")
@@ -233,8 +254,14 @@ class Connector:
         sessions = []
         if alias == _LOCAL:
             sessions = discover.sessions(self.home)
-        elif info["python"]:
-            sessions = _sessions(_remote(client, alias, info, discover))
+        else:
+            with self._lock:
+                self._activity_python.pop(alias, None)
+            if info["python"]:
+                sessions = _sessions(_remote(client, alias, info, discover))
+                with self._lock:
+                    if alias in self._hosts:
+                        self._activity_python[alias] = info["python"]
         return dict(info, sessions=sessions)
 
     def _launch(self, client, alias, req):
@@ -291,14 +318,29 @@ class Connector:
             return self._preferences(req)
         if op in ("read", "input", "size", "interrupt", "close"):
             return self._terminal(op, req)
-        if op not in ("recent", "login", "inspect", "gpu", "shell", "launch"):
+        if op not in ("recent", "activity", "login", "inspect", "gpu", "shell", "launch"):
             raise ValueError("不支持此操作。")
         alias = req.get("alias")
+        if op == "activity":
+            with self._lock:
+                self._validate(alias)
+                client = self._clients.get(alias)
+                reader = self._activity_python.get(alias)
+            if alias == _LOCAL:
+                return activity.scan(self.home)
+            if client and reader and client.connected(alias):
+                try:
+                    return _remote(client, alias, dict(python=reader), activity)
+                except (RuntimeError, PermissionError):
+                    pass
+            return dict(rows=[], partial=True)
         client = self._client(alias)
         if op == "recent":
             return dict(managed=[], groups={})
         try:
             if op == "login":
+                with self._lock:
+                    self._activity_python.pop(alias, None)
                 return client.login(alias)
             if op == "inspect":
                 return self._inspect(client, alias)

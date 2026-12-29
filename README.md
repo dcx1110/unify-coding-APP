@@ -4,19 +4,23 @@
   <img src="docs/icon.png" alt="Unify Coding" width="104" height="104">
   <h1>Unify Coding</h1>
   <p><strong>Pick up a coding session on your Mac or an SSH host, right where you left it.</strong></p>
-  <p>macOS 13+ · Apple Silicon &amp; Intel · v1.0.0 · MIT</p>
+  <p>macOS 13+ · Apple Silicon &amp; Intel · v1.1.0 · MIT</p>
   <p><a href="docs/usage.en.md">User guide</a>　·　<a href="docs/design.en.md">Architecture</a>　·　<a href="README.zh-CN.md">中文主页</a>　·　<a href="LICENSE">License</a></p>
 </div>
 
-![The light workspace with recent projects, sessions and GPU availability](docs/workspace.png)
+![Dashboard with a daily message heatmap above recent sessions, projects, GPU availability and the current device](docs/workspace.png)
 
 Press **⌘K** to find a project you opened in VS Code. Pick the machine and directory, then start Codex, Claude Code, Antigravity CLI (AGY) or a shell. If a task needs GPU memory, **⇧⌘G** shows the cards on your connected servers and the accounts using them.
 
 Unify Coding runs each tool on the selected machine with that machine’s files and CLI configuration. You can work entirely on your Mac, add one SSH host, or switch between several. The app interface is in Simplified Chinese. The English guide pairs each control with its on-screen label.
 
+**New in 1.1** · On **工作台** (Dashboard), filter the activity heatmap by device, tool or date range. Click a day to see which projects you worked on. The chart counts user messages in available history. Missing records can leave gaps, and message counts cannot measure hours worked. Open **外观与布局** (Appearance and layout) in the top right to choose a blue palette and dashboard layout.
+
 ## Get started
 
-Download the Mac ZIP from **Releases → Unify Coding 1.0.0**, or build from source. Both paths require macOS 13+, Xcode Command Line Tools and Python 3.9+ at `/usr/bin/python3`. Install the tools with `xcode-select --install` if needed.
+Download `Unify-Coding-1.1.0-macOS.zip` from **Releases → Unify Coding 1.1.0**, or build from source. Both paths require macOS 13+, Xcode Command Line Tools and Python 3.9+ at `/usr/bin/python3`. Install the tools with `xcode-select --install` if needed.
+
+**Upgrading?** Save your work and check any running terminal jobs before quitting. Unzip the download, replace `Unify Coding.app` in Applications and reopen it. The new version uses your existing preferences.
 
 To build, choose **Code → Download ZIP** on GitHub or clone the repository. Open Terminal in the folder containing `build.sh` and run the following commands.
 
@@ -56,7 +60,7 @@ Host gpu-lab
 ```
 
 1. Run `ssh gpu-lab` in Terminal. Verify the host key fingerprint with your administrator before accepting it. Use `hostname` and `whoami` to check the remote environment, then type `exit`.
-2. Refresh **我的设备** (My devices). Select **gpu-lab → 连接并检测** (Connect and inspect). For password authentication, use **系统终端登录** (Sign in through Terminal) first, then run the inspection again.
+2. Click refresh in the top right. Expand **我的设备** (My devices), then select **gpu-lab → 连接并检测** (Connect and inspect). For password authentication, use **系统终端登录** (Sign in through Terminal) first, then run the inspection again.
 3. Install and sign in to the tools you need on the machine where they will run. See the official guides for [Codex](https://developers.openai.com/codex/cli/), [Claude Code](https://code.claude.com/docs/en/quickstart) and [Antigravity CLI](https://antigravity.google/docs/cli/overview).
 4. Select a recent folder in **项目目录** (Projects) or choose **新建会话** (New session), enter an existing remote directory, select a tool and open the terminal.
 
@@ -65,7 +69,7 @@ Host gpu-lab
 | Resume a conversation | Select **AI 会话** (AI sessions), filter by host and choose **重新检测** (Inspect again). Check the directory before choosing **终端续接** (Resume in terminal). Avoid writing to one session from two clients. |
 | Reopen a VS Code project | Recent local and Remote SSH folders appear under **项目目录**. Remote folders are matched by SSH alias. Files stay on their original machine. |
 | Keep several terminals open | Switch sessions in **终端** (Terminal). Hiding a page keeps its terminals alive. Quitting the app can interrupt foreground commands. |
-| Change the startup host or theme | Open **设置** (Settings) to select a default machine and choose light, dark or system appearance. |
+| Change the startup host or theme | Set the default machine in **设置** (Settings). Use **外观与布局** to select light, dark or system appearance and a palette. |
 
 [Full setup, CLI arguments and troubleshooting](docs/usage.en.md) · [How the app works](docs/design.en.md)
 
@@ -80,7 +84,7 @@ Starting a session from a card sets `CUDA_VISIBLE_DEVICES` for that terminal. It
 ## Architecture and privacy
 
 - The Swift window uses AppKit and WKWebView. A Python service listens on loopback, issues a fresh launch key and connects xterm.js to local or remote pseudo-terminals.
-- Standalone mode uses OpenSSH and the CLI installations on each host. The app reads project paths and session metadata. Your CLI may send prompts and project content to its configured provider.
+- Standalone mode uses OpenSSH and the CLI installations on each host. The app reads project paths and session metadata. The activity reader processes supported history on its host and returns counts by date, tool and directory. Your CLI may send prompts and project content to its configured provider.
 - Graphical conversations and Keychain controls require an optional, separately installed and explicitly trusted compatibility component. The public app runs independently. It ships without private profiles, SSH credentials or session databases.
 - Run `/usr/bin/python3 -B -m unittest discover -s tests` for offline tests with isolated fixtures. No GPU, remote account or model credit is required.
 

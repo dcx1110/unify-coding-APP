@@ -21,7 +21,7 @@ flowchart TD
     E --> S["macOS OpenSSH"]
     F --> S
     S --> R["Remote shell or CLI"]
-    S --> P["Read-only Python scripts for sessions and GPU snapshots"]
+    S --> P["Read-only Python scripts for sessions, daily counts and GPU snapshots"]
 ```
 
 | Source | Responsibility |
@@ -31,6 +31,7 @@ flowchart TD
 | [app/service.py](../app/service.py) | Serves the page and static assets, validates RPC requests and dispatches operations. |
 | [app/standalone.py](../app/standalone.py) | Manages device inventory, preferences, cached tool paths, terminals and remote queries. |
 | [app/discover.py](../app/discover.py) | Discovers SSH aliases and VS Code directories on the Mac. Reads CLI indexes on the device that holds the sessions. |
+| [app/activity.py](../app/activity.py) | Counts user messages by calendar day, tool and working directory. Validates aggregate results from SSH hosts. |
 | [app/native.py](../app/native.py) | Invokes OpenSSH, locates executables and prepares arguments for local and remote processes. |
 | [app/pty_session.py](../app/pty_session.py) | Sets up a controlling terminal and handles byte streams, resizing and child process shutdown. |
 | [app/gpu.py](../app/gpu.py) | Queries NVIDIA GPUs on Linux and groups compute processes by account. |
@@ -76,6 +77,16 @@ The Mac checks remote results again before displaying them. It drops malformed s
 
 SQLite reads use `mode=ro&immutable=1` to avoid creating journals or locks. Changes still in the write-ahead log may take time to appear. Corrupt files, changes to index formats, read limits and permissions can also leave gaps. Use this list to reopen sessions. Keep separate backups if you need a complete history.
 
+### Counting daily activity
+
+The dashboard requests `activity` separately for each device. The Mac supplies the local midnight boundaries for the last 365 days, including today, so an event falls on the same day even if the server uses another time zone. The dashboard applies device, tool and date filters before adding up messages and counting distinct active dates.
+
+The reader scans Codex and Claude Code JSONL transcripts for user events and reads AGY step metadata from SQLite. These records may include messages sent from other clients under the same account. The reader skips recognizable tool results, assistant replies and generated context. It never counts terminal keystrokes.
+
+The reader budgets about five seconds per device and up to 128 MiB of JSONL data, with a 12 MiB limit per transcript. Large files contribute their newest records. Record limits and pending SQLite writes can also leave gaps. A session can appear in the recent list even when its messages are missing from the chart.
+
+In standalone mode a remote scan requires a successful inspection, Python 3 and an active SSH connection managed by the app. Refreshing the chart cannot initiate a new login. The service runs the reader on that host and validates the returned dates, tools, directories, counts and partial-data flag. The activity request leaves message bodies on the host. In compatibility mode, remote counts come only from the limited graphical session cache already on the Mac. Both modes use the local CLI reader for this Mac.
+
 ## 4. SSH authentication and process launch
 
 Standalone mode uses `/usr/bin/ssh` with the Mac's existing account and host trust configuration. It requires strict host key checks and disables agent, X11 and port forwarding. The local SSH agent can still authenticate the connection. For a new host, verify its fingerprint in Terminal before connecting from the app. The app never accepts an unknown key automatically.
@@ -114,9 +125,10 @@ Starting a session from a GPU card sets `CUDA_VISIBLE_DEVICES` for the new proce
 
 | Data | Where it goes and how long it stays |
 | --- | --- |
-| Preferences | The Mac stores the theme, default device ID and devices excluded from monitoring in `~/Library/Application Support/Unify Coding/preferences.json`. Updates replace the file using a temporary file in the same directory. |
+| Preferences | The Mac stores the appearance mode, palette, dashboard layout, default device ID and devices excluded from monitoring in `~/Library/Application Support/Unify Coding/preferences.json`. Updates replace the file using a temporary file in the same directory. |
 | SSH configuration and credentials | The app reads existing aliases and leaves the SSH configuration unchanged. OpenSSH handles host trust and authentication. Standalone mode has no password storage interface. |
 | Projects and sessions | The current workspace displays aliases, directories, tool paths and session metadata. Each CLI continues to maintain its own indexes on the device where it runs. |
+| Activity | Daily counts can reveal work patterns, project names and paths. Review the dashboard and any open day details before sharing screenshots. |
 | GPU snapshots | Device metrics and account names can reveal activity by other users on a shared host. Review device and account names before sharing a screenshot. |
 | Terminal content | Input and output pass through the local service. SSH carries remote traffic. Displayed output enters terminal buffers. Shell history, CLI logs and model requests follow the settings of the respective tools. |
 

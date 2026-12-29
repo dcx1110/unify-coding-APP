@@ -178,13 +178,16 @@ class Native:
                     raise RuntimeError("找不到系统终端，请先配置 SSH 密钥或 ssh-agent。")
             return {"ready": False}
 
-    def run(self, alias, argv, source, timeout=25):
+    def run(self, alias, argv, source, timeout=25, *, existing_only=False):
         """Run a trusted command, piping source through stdin instead of shell text."""
         self._check(alias)
         if not argv or not _path(argv[0]):
             raise ValueError("命令必须使用绝对路径。")
         if alias != _LOCAL:
-            argv = [*self._ssh(alias, "-o", "ControlMaster=no", "-T"), "exec " + shlex.join(argv)]
+            # A background activity read must not fall back to a new connection
+            # if the previously checked master expires before ssh runs.
+            fallback = ("-o", "ProxyCommand=/usr/bin/false") if existing_only else ()
+            argv = [*self._ssh(alias, "-o", "ControlMaster=no", *fallback, "-T"), "exec " + shlex.join(argv)]
         return _execute(argv, source, timeout)
 
     def inspect(self, alias):

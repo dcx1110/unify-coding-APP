@@ -10,8 +10,8 @@ import shutil
 ROOT = Path(__file__).resolve().parents[1]
 UI = ROOT / "ui"
 XTERM = ROOT / "third_party" / "xterm"
-CSS = ("base.css", "home.css", "controls.css", "gpu.css", "term.css", "live.css")
-JS = ("core.js", "gpu.js", "term.js", "work.js")
+CSS = ("base.css", "home.css", "controls.css", "gpu.css", "term.css", "live.css", "appearance.css", "activity.css")
+JS = ("core.js", "gpu.js", "term.js", "activity.js", "work.js")
 
 
 def render(destination):

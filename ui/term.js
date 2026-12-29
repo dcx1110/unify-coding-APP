@@ -3,6 +3,7 @@
   const UC = window.UC;
   const { icon, esc } = UC;
   const sessions = new Map();
+  UC.hasTerminal = alias => [...sessions.values()].some(s => s.alias === alias && !s.done);
   let current, page;
 
   function tellHost() {

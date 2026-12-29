@@ -35,6 +35,21 @@ You need macOS 13 or later, the Xcode Command Line Tools, and Python 3.9 or late
 > [!IMPORTANT]
 > **Sign in on the machine that will run the CLI.** SSH signs you in to the server. Each AI tool needs its own authentication under that server account. Signing in on your Mac does not sign you in on the server. Check each host and user you plan to use. Only set up the tools you need. If your organization already supplies working credentials, keep that setup.
 
+### Customize the dashboard
+
+Open **外观与布局** (Appearance and layout) in the top right. Choose **浅色** (Light), **深色** (Dark) or **跟随系统** (System). The default palette is **海洋蓝** (Ocean). Try **冰川蓝** (Glacier) for cooler blues or **鸢尾蓝** (Iris) for a violet tint.
+
+**双栏** (Two columns) puts the welcome panel beside the heatmap and keeps recent sessions, projects, GPU status and the current device below. **紧凑双栏** (Compact) uses less vertical space. **全宽日历** (Full-width calendar) gives the chart more room. The app remembers your choices on this Mac.
+
+### Read the activity heatmap
+
+1. On **工作台** (Dashboard), use **全部设备** (All devices) to choose a machine. In the chart, use **全部工具** (All tools) to narrow the results to a CLI. Open **过去一年** (Past year) to choose the last 90, 180 or 365 days.
+2. Hover over a square for the date and message count. Click it to see the breakdown by project, tool and device. Each square represents a calendar day in your Mac’s time zone. A day with at least one matching user message counts as an active day.
+3. Select a project in the day details to open the new session form with its device, directory and tool selected. To resume the original conversation, use **AI 会话** (AI sessions) instead.
+4. Click **工作活跃度** (Activity) below the chart to see the color scale and each device’s status. In standalone mode, run **连接并检测** (Connect and detect) on the server first. Keep its SSH connection active and choose **工作活跃度 → 刷新活跃度** (Activity → Refresh activity). The server needs Python 3. Compatibility mode uses only graphical session history already synced to the Mac for remote activity.
+
+The chart counts user messages from supported history, including messages sent outside Unify Coding when the CLI recorded them. AI replies, tool output and shell keystrokes are excluded. Missing history, limited scans, disconnected hosts and changes in CLI formats can all reduce the count. An empty square means the app found no matching messages. It cannot tell you how many hours you worked.
+
 ## 2. Connect to an SSH host
 
 ### Set up an alias and verify the host
@@ -66,7 +81,7 @@ The app can detect tools on Linux and macOS hosts. To read session indexes, it n
 
 ### Connect from Unify Coding
 
-1. Click the refresh button next to **我的设备** (My devices). Look for `gpu-lab` in the sidebar. The app follows `Include` directives and lists explicit aliases. If your configuration contains only patterns such as `Host *` or `Host gpu-*`, add a specific entry for the host.
+1. Click the refresh button in the top right. Expand **我的设备** (My devices) in the sidebar and look for `gpu-lab`. The app follows `Include` directives and lists explicit aliases. If your configuration contains only patterns such as `Host *` or `Host gpu-*`, add a specific entry for the host.
 2. Click `gpu-lab`, then **连接并检测** (Connect and detect). If you have a working SSH key or agent, this may be all you need.
 3. For interactive authentication, click **系统终端登录** (Sign in via macOS Terminal). The app first tries your existing credentials. If you need to enter a password or respond to another prompt, OpenSSH asks you in macOS Terminal. If macOS asks for permission to control Terminal, check which app made the request before approving it. When the login command finishes, return to Unify Coding and click **连接并检测** (Connect and detect) again.
 4. Review the detected tools in the device details. Click **交互终端** (Interactive terminal), check that the target is `gpu-lab`, and select **Shell**. Run `hostname`, `whoami`, and `pwd` to confirm the host, user, and directory before working on a project.
@@ -74,6 +89,8 @@ The app can detect tools on Linux and macOS hosts. To read session indexes, it n
 The first manual login establishes trust in the host. Unify Coding maintains its own reusable SSH connection, which may expire after about five minutes of inactivity following an interactive login. Repeat step 3 if you need to authenticate again. Standalone mode has no password-saving button.
 
 To select a device by default, go to **设置** (Settings) → **设备与登录** (Devices and sign-in) → **启动时选择** (Select at startup). The host's authentication requirements still apply.
+
+In the device details, choose **移除设备** (Remove device) and confirm to exclude that alias from devices, projects, sessions, GPU monitoring and the heatmap. Your SSH configuration, files and Keychain entries are preserved. To restore the alias, open **设置 → 设备与登录 → 已移除的设备** (Settings → Devices and sign-in → Removed devices).
 
 ## 3. Install, sign in to, and detect AI tools
 
@@ -180,6 +197,7 @@ The **仅空闲** (Idle only) filter requires complete memory, utilization, and 
 | Host key verification fails | Run `ssh gpu-lab` in macOS Terminal and confirm the address and fingerprint with the administrator. The app rejects unverified host keys. |
 | SSH works in Terminal but authentication fails in the app | Click **系统终端登录** (Sign in via macOS Terminal), complete authentication, and click **连接并检测** (Connect and detect). If Terminal doesn't open, check **Privacy & Security → Automation** in macOS System Settings. |
 | A listed project opens with a missing-directory error | Check the host, account, and directory. In a shell on the target host, change to the directory and run `pwd` to get its current path. |
+| The heatmap seems incomplete | Reset all three filters and check the selected account’s history. A session can appear in the list even if the tool has no readable user message records. For SSH hosts, check the connection and Python as described in section 1. |
 | The GPU page has no data | Check that the host is connected and included in monitoring. Verify access to `python3` and `nvidia-smi` on that host. If only ownership information is missing, check whether your account can view the relevant processes. |
 | The terminal shows **部分历史输出已超出缓冲区** (Some earlier output has fallen out of the buffer) | Terminal history is limited. If you need a complete log, enable logging in the tool or redirect output to a file before starting the task. |
 
