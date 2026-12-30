@@ -135,6 +135,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
             return
         }
         self.port = port
+        // The optional workspace is served by a separate loopback process.
+        // Install our visual identity without changing its signed bundle.
+        guard let resource = Bundle.main.url(forResource: "workspace-brand", withExtension: "js"),
+              let source = try? String(contentsOf: resource, encoding: .utf8) else {
+            fail("缺少会话界面资源，请重新构建应用。")
+            return
+        }
+        let branding = WKUserScript(
+            source: source.replacingOccurrences(of: "__UC_HUB__", with: "\"http://127.0.0.1:\(port)\""),
+            injectionTime: .atDocumentEnd, forMainFrameOnly: false, in: .defaultClient)
+        webView.configuration.userContentController.addUserScript(branding)
         webView.load(URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 15))
     }
 

@@ -4,7 +4,7 @@
   <img src="docs/icon.png" width="104" height="104" alt="Unify Coding">
   <h1>Unify Coding</h1>
   <p><strong>在同一个 Mac 窗口里，找到项目、接回 AI 会话、选择可用的 GPU。</strong></p>
-  <p>macOS 13+ · Apple Silicon &amp; Intel · v1.1.0 · MIT</p>
+  <p>macOS 13+ · Apple Silicon &amp; Intel · v1.1.1 · MIT</p>
   <p><a href="docs/usage.md">安装与使用</a>　·　<a href="docs/design.md">架构与数据流</a>　·　<a href="LICENSE">许可证</a></p>
 </div>
 
@@ -16,9 +16,11 @@
 
 **1.1 新增**　「工作台」上的活跃度热力图支持按设备、工具和时间范围筛选。点一天，查看当天涉及的项目。图中只统计可读取的用户消息，历史缺失会导致漏计，消息量不能衡量工时。点右上角「外观与布局」，可切换蓝色配色和工作台布局。
 
+**1.1.1 修复**　兼容模式下，内嵌会话侧栏现已显示 Unify Coding 的图标和名称。切换会话后，页面标题也会保留 Unify Coding 名称。可选的 AgentDeck 兼容组件仍需单独安装。
+
 ## 快速开始
 
-从仓库右侧 **Releases → Unify Coding 1.1.0** 获取 `Unify-Coding-1.1.0-macOS.zip`，或按下方步骤自行构建。预编译包包含 Apple Silicon 和 Intel 两种架构，已在 Apple Silicon 验证。若 macOS 无法验证下载的程序，建议使用源码构建。
+从仓库右侧 **Releases → Unify Coding 1.1.1** 获取 `Unify-Coding-1.1.1-macOS.zip`，或按下方步骤自行构建。预编译包包含 Apple Silicon 和 Intel 两种架构，已在 Apple Silicon 验证。若 macOS 无法验证下载的程序，建议使用源码构建。
 
 **从旧版升级**　先保存工作，确认终端里的任务可以安全中断，再退出应用。解压下载的文件，替换「应用程序」中的 `Unify Coding.app`，重新打开即可沿用已有偏好设置。
 

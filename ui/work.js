@@ -276,7 +276,7 @@ function folder(kind){
   field.oninput=()=>{const q=field.value.toLowerCase();list.innerHTML=all.filter(row=>row.join(' ').toLowerCase().includes(q)).map(([action,title,meta])=>act(action,`<span class="cut">${esc(title)}</span><span class="cut">${esc(meta)}</span>`,'uc-row')).join('')||empty('没有匹配结果')};
   field.onkeydown=e=>{if(!e.isComposing&&e.key==='Enter'){e.preventDefault();list.querySelector('button')?.click()}};field.oninput()
  };
- A.about=()=>modal('关于 Unify Coding',`<div class="ctl-about">${UC.logo}<h2>Unify Coding 1.1.0</h2>
+ A.about=()=>modal('关于 Unify Coding',`<div class="ctl-about">${UC.logo}<h2>Unify Coding 1.1.1</h2>
    <p>本机与 SSH 工作区 · ${S.compat?'兼容模式':'独立模式'}</p>
    <p class="uc-hint">${S.compat?'已启用这台 Mac 的 AgentDeck 兼容组件。请勿在两个应用中同时操作同一会话。':'会话在所选设备的 CLI 中运行，沿用该设备的登录与模型设置。'}</p>
    <p class="uc-hint">© 2026 Unify Coding contributors · MIT</p></div>`);

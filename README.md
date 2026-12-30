@@ -4,7 +4,7 @@
   <img src="docs/icon.png" alt="Unify Coding" width="104" height="104">
   <h1>Unify Coding</h1>
   <p><strong>Pick up a coding session on your Mac or an SSH host, right where you left it.</strong></p>
-  <p>macOS 13+ · Apple Silicon &amp; Intel · v1.1.0 · MIT</p>
+  <p>macOS 13+ · Apple Silicon &amp; Intel · v1.1.1 · MIT</p>
   <p><a href="docs/usage.en.md">User guide</a>　·　<a href="docs/design.en.md">Architecture</a>　·　<a href="README.zh-CN.md">中文主页</a>　·　<a href="LICENSE">License</a></p>
 </div>
 
@@ -16,9 +16,11 @@ Unify Coding runs each tool on the selected machine with that machine’s files 
 
 **New in 1.1** · On **工作台** (Dashboard), filter the activity heatmap by device, tool or date range. Click a day to see which projects you worked on. The chart counts user messages in available history. Missing records can leave gaps, and message counts cannot measure hours worked. Open **外观与布局** (Appearance and layout) in the top right to choose a blue palette and dashboard layout.
 
+**Fixed in 1.1.1** · In compatibility mode, the embedded session sidebar now shows the Unify Coding logo and name. The page title also keeps the Unify Coding name when you switch sessions. The optional AgentDeck adapter still requires a separate installation.
+
 ## Get started
 
-Download `Unify-Coding-1.1.0-macOS.zip` from **Releases → Unify Coding 1.1.0**, or build from source. Both paths require macOS 13+, Xcode Command Line Tools and Python 3.9+ at `/usr/bin/python3`. Install the tools with `xcode-select --install` if needed.
+Download `Unify-Coding-1.1.1-macOS.zip` from **Releases → Unify Coding 1.1.1**, or build from source. Both paths require macOS 13+, Xcode Command Line Tools and Python 3.9+ at `/usr/bin/python3`. Install the tools with `xcode-select --install` if needed.
 
 **Upgrading?** Save your work and check any running terminal jobs before quitting. Unzip the download, replace `Unify Coding.app` in Applications and reopen it. The new version uses your existing preferences.
 

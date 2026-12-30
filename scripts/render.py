@@ -1,4 +1,4 @@
-"""Assemble the three local web assets with the Python standard library."""
+"""Assemble local UI resources with the Python standard library."""
 
 import argparse
 import json
@@ -21,7 +21,9 @@ def render(destination):
     if not isinstance(icons, dict) or not icons or not all(isinstance(v, str) for v in icons.values()):
         raise ValueError("Expected SVG strings in ui/icons.json")
     icon_set = json.dumps(icons, ensure_ascii=False, separators=(",", ":"))
-    script = f"'use strict';\nconst ICON_SET={icon_set};\n{scripts}\n;UC.init();"
+    logo = json.dumps((UI / "logo.svg").read_text(encoding="utf-8").strip())
+    branding = (UI / "workspace-brand.js").read_text(encoding="utf-8").replace("__UC_LOGO__", logo)
+    script = f"'use strict';\nconst ICON_SET={icon_set};\nconst UC_LOGO={logo};\n{scripts}\n;UC.init();"
     script = re.sub(r"</script", lambda match: match[0].replace("/", r"\/"),
                     script, flags=re.IGNORECASE)
     html = f"""<!doctype html>
@@ -59,6 +61,7 @@ def render(destination):
 """
     destination.mkdir(parents=True, exist_ok=True)
     (destination / "index.html").write_text(html, encoding="utf-8")
+    (destination / "workspace-brand.js").write_text(branding, encoding="utf-8")
     for suffix in ("js", "css"):
         shutil.copyfile(XTERM / f"xterm.{suffix}", destination / f"terminal.{suffix}")
 

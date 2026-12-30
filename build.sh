@@ -71,8 +71,8 @@ cat > "$contents/Info.plist" <<'PLIST'
   <key>CFBundleIdentifier</key><string>app.unifycoding.desktop</string>
   <key>CFBundleExecutable</key><string>UnifyCoding</string>
   <key>CFBundlePackageType</key><string>APPL</string>
-  <key>CFBundleVersion</key><string>110</string>
-  <key>CFBundleShortVersionString</key><string>1.1.0</string>
+  <key>CFBundleVersion</key><string>111</string>
+  <key>CFBundleShortVersionString</key><string>1.1.1</string>
   <key>CFBundleIconFile</key><string>AppIcon.icns</string>
   <key>LSMinimumSystemVersion</key><string>13.0</string>
   <key>LSApplicationCategoryType</key><string>public.app-category.developer-tools</string>
@@ -100,4 +100,4 @@ if [[ -e "$app" ]]; then
     mv "$app" "$stage/previous.app"
 fi
 mv "$bundle" "$app"
-printf 'Built and verified Unify Coding 1.1.0 (arm64, x86_64)\n'
+printf 'Built and verified Unify Coding 1.1.1 (arm64, x86_64)\n'

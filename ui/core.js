@@ -3,7 +3,7 @@ window.UC=(()=>{
 const $=id=>document.getElementById(id);
 const esc=text=>String(text??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const icon=(name,size=16)=>{if(!ICON_SET[name])console.warn('Missing icon',name);return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">${ICON_SET[name]||ICON_SET.circle}</svg>`};
-const logo=`<svg width="34" height="34" viewBox="0 0 40 40" fill="none" aria-label="Unify Coding"><defs><linearGradient id="uc-a" x1="0" y1="1" x2="1" y2="0"><stop stop-color="#1842e9"/><stop offset="1" stop-color="#3e8dff"/></linearGradient><linearGradient id="uc-b" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#3669ff"/><stop offset="1" stop-color="#54c9ff"/></linearGradient></defs><path d="M9 7 5.6 20.1C2 34 19.1 36 22 24l3-11" stroke="url(#uc-a)" stroke-width="7.7" stroke-linecap="round"/><path d="M34.8 9C28 3.8 20 8.7 18 16l-2 7" stroke="url(#uc-b)" stroke-width="7.7" stroke-linecap="round"/><path d="M21 34c5.7 2.2 11.6-.5 14.5-5.8l-6.6-3.4c-1.2 2.2-2.5 2.7-4.1 2.6A15 15 0 0 1 21 34Z" fill="#2b6af9"/></svg>`;
+const logo=UC_LOGO;
 const engineInfo={
  'Codex':['square-terminal','#2864f5'],
  'Claude Code':['asterisk','#cd5c35'],
@@ -182,7 +182,7 @@ function status(){
  const h=host(S.host);if(!h)return;
  const n=S.hosts.filter(x=>x.monitor&&!x.gpuError).flatMap(x=>x.gpus).length;
  $('status').innerHTML=`<button class="uc-flex" data-uc="device:${h.id}"><i class="uc-dot ${h.online?'':'off'}"></i>${h.local?'本地':h.online?'SSH 已连接':'SSH 待连接'} · ${esc(h.name)}</button><button data-uc="go:projects" class="uc-flex">${icon('folder',13)} ${S.projects.filter(p=>p.host===h.id).length} 个目录</button>
- <button class="uc-flex" data-uc="about" style="margin-left:auto">${icon('plug',13)}${S.compat?'兼容模式':'独立模式'} · 1.1.0</button>
+ <button class="uc-flex" data-uc="about" style="margin-left:auto">${icon('plug',13)}${S.compat?'兼容模式':'独立模式'} · 1.1.1</button>
  <button class="uc-flex" data-uc="go:gpu">${icon('cpu',14)}${n?n+' 张 GPU':'GPU 资源'}</button>`
 }
 function go(k){
